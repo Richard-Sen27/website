@@ -1,0 +1,34 @@
+title: "Pirates 'n' Ships"
+summary: >-
+  A Minecraft mod about sailing, piracy and life at sea. You build a ship block
+  by block, launch her, let out the sail and feel her lean into the wind.
+category: "Open source"
+year: "2026"
+role: "Author"
+context: "Open source, in beta"
+codeUrl: "https://github.com/Richard-Sen27/pirates-n-ships"
+
+tags:
+  - "Java"
+  - "Gradle"
+  - "GitHub Actions"
+  - "Minecraft"
+  - "Game development"
+  - "Open source"
+
+problem: |
+  Ships in Minecraft are small boats that all handle alike. I wanted ships that
+  players build themselves, that behave like ships, and that give a crew
+  something to do.
+
+approach: |
+  A hull is laid from ordinary blocks and becomes one moving ship once the helm
+  is used. It rides the swell, heels in a gust and takes on water when it is
+  holed, so somebody had better be at the pump. Around that there are cannons,
+  boarding, harbours to trade in, and a kraken.
+
+  The mod runs on both NeoForge and Fabric from one code base.
+
+outcome: |
+  The first public version had more than 120 downloads in its first two weeks.
+  It is still in beta, and the source is open.

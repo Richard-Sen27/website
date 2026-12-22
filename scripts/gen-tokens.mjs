@@ -2,9 +2,8 @@
 /**
  * Parses src/app/theme.css and emits src/design/tokens.generated.ts.
  *
- * Some surfaces cannot read CSS custom properties: the Resend email template
- * (mail clients have no CSS var support and no oklch support), next/og image
- * generation (Satori resolves no cascade), and the theme-color meta tag. They
+ * Some surfaces cannot read CSS custom properties: next/og image generation
+ * (Satori resolves no cascade) and the theme-color meta tag. They
  * import the generated mirror instead, so there is still exactly one place
  * where a colour is authored.
  *

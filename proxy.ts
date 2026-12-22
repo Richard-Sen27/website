@@ -10,5 +10,5 @@
 export { copyInkMiddleware as proxy } from "copy-ink/middleware";
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|webp|svg|ico|xml|txt)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|webp|svg|ico|xml|txt|m4a)$).*)"],
 };

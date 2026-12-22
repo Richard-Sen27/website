@@ -1,16 +1,14 @@
 # Datenschutzerklärung. Covers the information duties in GDPR Art. 13.
 #
-# Covers the three processors this site actually uses: Resend (contact form),
-# Umami (analytics) and GitHub (copy-ink editor sign-in).
+# Covers the two processors this site actually uses: Umami (analytics) and GitHub (copy-ink editor sign-in).
 
 meta:
   title: "Privacy policy"
-  description: "How dev.richard-senger.com handles personal data: contact form, analytics and cookies, under GDPR Articles 13 and 15 to 21."
+  description: "How dev.richard-senger.com handles personal data: server logs, analytics and cookies, under GDPR Articles 13 and 15 to 21."
 
 _locked:
   - controller
   - hosting
-  - contactForm
   - analytics
   - editor
   - rights
@@ -42,23 +40,6 @@ hosting:
     necessary to deliver the site and to detect abuse, on the basis of a
     legitimate interest under Article 6(1)(f) GDPR. Logs are rotated and
     deleted after 14 days.
-
-contactForm:
-  heading: "Contact form"
-  body: >-
-    Submitting the contact form sends me your name, email address and message
-    so that I can answer your enquiry. The processing rests on your consent
-    under Article 6(1)(a) GDPR, which you give by ticking the consent box, and
-    on Article 6(1)(b) where the enquiry concerns a possible contract.
-
-
-    Delivery is handled by Resend (Plus Five Five, Inc., United States) acting
-    as a processor under Article 28 GDPR. The transfer to the United States is
-    covered by the EU Standard Contractual Clauses. Your message arrives in my
-    mailbox and is kept until the enquiry is settled and no statutory retention
-    period applies. To limit abuse, submissions are rate limited per email
-    address. That uses in-memory counters only and builds no profile of you.
-  processor: "Resend, resend.com/legal/privacy-policy"
 
 analytics:
   heading: "Analytics"

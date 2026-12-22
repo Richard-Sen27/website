@@ -1,0 +1,39 @@
+title: "Amber"
+summary: >-
+  An atlas of rare diseases that connects what is known about them, from genes
+  and symptoms to papers and trials, and the people who are looking for each
+  other. First place at the Munich hub of Hack-Nation.
+category: "AI & ML"
+year: "2026"
+role: "Full-stack engineer"
+context: "Hack-Nation, Munich hub"
+codeUrl: "https://github.com/Richard-Sen27/AEIOU-hack-nation-26"
+
+tags:
+  - "Next.js"
+  - "Python"
+  - "PostgreSQL"
+  - "pgvector"
+  - "OpenAI"
+  - "Docker"
+  - "Hackathon"
+
+problem: |
+  Little is known about any single rare disease, and the little there is lies
+  scattered over databases, papers and patient groups. A family with a new
+  diagnosis, a doctor and a researcher may all be looking for the same thing
+  without ever finding each other.
+
+approach: |
+  Amber puts the diseases, genes, symptoms, trials, papers and researchers into
+  one graph that can be explored as a map. Every connection says where it comes
+  from and how certain it is, and whether it is a cited fact or something the
+  system worked out by itself. A chat agent answers questions from the same
+  graph and shows which links it used.
+
+  The other half is about people. Patients can follow a disease, find a verified
+  expert and sign up for a study, and they decide what they share.
+
+outcome: |
+  First place at the Munich hub of the 7th Hack-Nation hackathon, with a working
+  prototype and more than 7,000 diseases to search. It is open source.

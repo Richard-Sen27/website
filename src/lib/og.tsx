@@ -1,16 +1,20 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 import { tokens } from "@/design/tokens.generated";
 import { OG_SIZE } from "./site";
 
+const asset = (name: string) => readFile(join(process.cwd(), "src/assets", name));
+
 /**
- * Shared Open Graph card.
+ * Shared Open Graph card: the host in his light, with the title beside him.
  *
  * Satori resolves no cascade and understands no custom properties, so colours
- * come from the generated token mirror rather than from theme.css directly.
- * That keeps the card in step with the site whenever the palette is retuned.
+ * come from the generated token mirror rather than from theme.css directly, and
+ * it reads neither woff2 nor webp, hence the copies in src/assets.
  */
-export function ogImage({
+export async function ogImage({
   eyebrow,
   title,
   meta,
@@ -18,7 +22,12 @@ export function ogImage({
   eyebrow: string;
   title: string;
   meta?: string;
-}): ImageResponse {
+}): Promise<ImageResponse> {
+  const [display, host] = await Promise.all([
+    asset("sorts-mill-goudy.ttf"),
+    asset("host.png"),
+  ]);
+
   return new ImageResponse(
     (
       <div
@@ -26,83 +35,44 @@ export function ogImage({
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
+          alignItems: "center",
           background: tokens.surface,
-          padding: 80,
-          position: "relative",
+          backgroundImage: `radial-gradient(circle at 74% 42%, ${tokens["scrollbar-thumb"]} 0%, ${tokens["surface-inset"]} 34%, ${tokens.surface} 72%)`,
+          fontFamily: "Goudy",
+          color: tokens.ink,
         }}
       >
-        {/* Accent wash, echoing the hero glow. Satori has no filter: blur(), so
-            the falloff has to come from the gradient itself. */}
-        <div
-          style={{
-            position: "absolute",
-            top: -420,
-            left: 60,
-            width: 1080,
-            height: 1080,
-            background: `radial-gradient(circle, ${tokens.glow} 0%, ${tokens.surface} 62%)`,
-            display: "flex",
-          }}
-        />
-
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: 9999,
-              background: tokens.accent,
-              display: "flex",
-            }}
-          />
+        <div style={{ display: "flex", flexDirection: "column", width: 720, paddingLeft: 80 }}>
+          <span style={{ fontSize: 38, color: tokens.accent }}>{eyebrow}</span>
           <span
             style={{
-              fontSize: 24,
-              letterSpacing: 4,
-              textTransform: "uppercase",
-              color: tokens["ink-muted"],
-            }}
-          >
-            {eyebrow}
-          </span>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <span
-            style={{
-              fontSize: title.length > 60 ? 62 : 78,
-              lineHeight: 1.08,
-              letterSpacing: -2.5,
-              color: tokens.ink,
-              maxWidth: 960,
+              marginTop: 14,
+              fontSize: title.length > 40 ? 64 : title.length > 20 ? 78 : 104,
+              lineHeight: 1.02,
+              letterSpacing: -0.5,
             }}
           >
             {title}
           </span>
           {meta ? (
-            <span style={{ fontSize: 26, color: tokens["ink-muted"] }}>{meta}</span>
+            <span style={{ marginTop: 26, fontSize: 32, color: tokens["ink-muted"] }}>{meta}</span>
           ) : null}
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            borderTop: `1px solid ${tokens["line-strong"]}`,
-            paddingTop: 28,
-          }}
-        >
-          <span style={{ fontSize: 26, color: tokens.ink }}>Richard Senger</span>
-          <span style={{ fontSize: 24, color: tokens["ink-faint"] }}>
-            dev.richard-senger.com
-          </span>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img
+          src={`data:image/png;base64,${host.toString("base64")}`}
+          width={560}
+          height={860}
+          style={{ position: "absolute", right: 30, top: 14 }}
+        />
       </div>
     ),
-    OG_SIZE,
+    {
+      ...OG_SIZE,
+      fonts: [
+        { name: "Goudy", data: display, weight: 400 },
+      ],
+    },
   );
 }
 

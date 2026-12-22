@@ -1,19 +1,20 @@
-import { ArrowIcon, ButtonLink } from "@/components/ui";
+import Link from "next/link";
+
+import Quiet from "@/components/stage/Quiet";
 
 export default function NotFound() {
   return (
-    <div className="container-page flex min-h-[60svh] flex-col items-start justify-center py-24">
-      <p className="font-mono text-sm text-ink-faint">404</p>
-      <h1 className="mt-4 max-w-xl text-(length:--text-h1)">
-        This page does not exist.
-      </h1>
-      <p className="mt-4 max-w-md text-ink-muted">
-        The link may be out of date, or the page may have moved.
-      </p>
-      <ButtonLink href="/" className="mt-8">
-        Back to home
-        <ArrowIcon />
-      </ButtonLink>
+    <div className="beside after-bust" data-side="right">
+      <Quiet light={[0.32, 0.42, 0.85, 1]} spot={[0.25, 0.985, 1.06]} small={[0.5, 0.795, 0.7]} />
+      <div>
+        <h1>I am afraid there is nothing here.</h1>
+        <p className="mt-6">The page may have moved, or the address has a typing mistake in it.</p>
+        <p className="mt-7">
+          <Link href="/" className="pen">
+            Back to the beginning
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

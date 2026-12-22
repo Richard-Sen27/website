@@ -7,8 +7,9 @@ import "./globals.css";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import ScrollManager from "@/components/ScrollManager";
-import { geistMono, geistSans } from "@/lib/fonts";
+import RecordPlayer, { type Track } from "@/components/RecordPlayer";
+import Stage from "@/components/stage/Stage";
+import { goudy, pinyon } from "@/lib/fonts";
 import { getGlobal, objectList, type NavLink } from "@/lib/content";
 import { site } from "@/lib/site";
 import { tokens } from "@/design/tokens.generated";
@@ -21,11 +22,7 @@ export const metadata: Metadata = {
   },
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
-  alternates: { canonical: "/", types: { "application/rss+xml": "/blog/rss.xml" } },
-  icons: {
-    icon: [{ url: "/code-icon_1024.png", type: "image/png" }],
-    apple: [{ url: "/code-icon_1024.png", type: "image/png" }],
-  },
+  alternates: { canonical: "/" },
   verification: { google: site.googleSiteVerification },
   robots: {
     index: true,
@@ -48,9 +45,9 @@ export default async function RootLayout({
   const navLinks = objectList<NavLink>(global, "nav");
 
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="bg-surface text-ink antialiased">
-        {/* Motion primitives hide themselves only when JS can un-hide them. */}
+    <html lang="en" suppressHydrationWarning className={`${goudy.variable} ${pinyon.variable}`}>
+      <body>
+        {/* Content only hides itself when there is JS to bring it back. */}
         <script
           dangerouslySetInnerHTML={{
             __html: "document.documentElement.classList.add('js')",
@@ -59,20 +56,20 @@ export default async function RootLayout({
 
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-ink-inverse"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:bg-ink focus:px-4 focus:py-2 focus:text-ink-inverse"
         >
           Skip to content
         </a>
 
-        <ScrollManager />
+        <Stage />
 
         <Header links={navLinks} siteName={global.get("siteName")} />
 
-        <main id="main" className="pt-16">
-          {children}
-        </main>
+        <main id="main">{children}</main>
 
         <Footer />
+
+        <RecordPlayer tracks={objectList<Track>(global, "music")} />
 
         {/* Renders nothing at all for a visitor. The editor bundle only loads
             once a copy-ink session exists. */}

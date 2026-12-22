@@ -19,104 +19,94 @@
    * LAYER 1: PALETTE
    * ------------------------------------------------------------------ */
 
-  /* Neutrals.
-   *
-   * Lifted off true black. Anchored at 0% the page read as a void and, worse,
-   * left almost nothing between the ground and a card: the old surface and
-   * surface-raised sat 1.04:1 apart, so card edges were carried entirely by a
-   * hairline. The ramp now starts at 17.5% and steps roughly 3.5 points per
-   * level, which puts card separation at 1.15:1 and lets elevation read on its
-   * own.
-   *
-   * Every step below 90% carries a trace of chroma on the brand hue. It is far
-   * too little to look blue, but pure 0-chroma greys read flat and cold next to
-   * a saturated accent.
-   *
-   * neutral-1000 stays pure black. It is no longer the page: it is only text
-   * sitting on the light accent, and the opaque stop for alpha masks. */
-  --palette-neutral-1000: oklch(0% 0 0);
-  --palette-neutral-990: oklch(17.5% 0.006 258);
-  --palette-neutral-975: oklch(20.5% 0.007 258);
-  --palette-neutral-950: oklch(24% 0.008 258);
-  --palette-neutral-900: oklch(28% 0.009 258);
-  --palette-neutral-800: oklch(34% 0.009 258);
-  --palette-neutral-700: oklch(44% 0.008 258);
-  --palette-neutral-600: oklch(64% 0.005 258);
-  --palette-neutral-500: oklch(66% 0.005 258);
-  --palette-neutral-400: oklch(74% 0.004 258);
-  --palette-neutral-300: oklch(82% 0.003 258);
-  --palette-neutral-200: oklch(89% 0.002 258);
-  --palette-neutral-100: oklch(95% 0 0);
-  --palette-neutral-50: oklch(98.5% 0 0);
+  /* The ground. Loden, after the Austrian wool cloth, falling off into a green
+   * so dark it reads as an unlit room. Lightest last. */
+  --palette-loden-950: rgb(10 17 13);
+  --palette-loden-900: rgb(14 23 18);
+  --palette-loden-850: rgb(19 31 25);
+  --palette-loden-800: rgb(26 42 34);
+  --palette-loden-600: rgb(44 68 55);
 
-  /* Brand, carried over from the old site's blue to cyan. */
-  --palette-brand-600: oklch(52% 0.17 255);
-  --palette-brand-500: oklch(62% 0.16 253);
-  --palette-brand-400: oklch(72% 0.13 251);
-  --palette-brand-300: oklch(82% 0.09 249);
-  --palette-cyan-500: oklch(70% 0.14 205);
-  --palette-cyan-400: oklch(79% 0.13 200);
+  /* Text, shirt and card. */
+  --palette-bone-100: rgb(236 230 214);
+  --palette-bone-300: rgb(197 197 180);
+  --palette-bone-500: rgb(152 156 138);
+  --palette-paper-light: rgb(251 246 232);
+  --palette-paper-dark: rgb(230 222 200);
+  --palette-canvas-light: rgb(221 213 190);
+  --palette-canvas-dark: rgb(185 176 150);
+  --palette-type: rgb(28 33 29);
+
+  /* The gold of the tie, and the darker gold that prints on paper. */
+  --palette-tie: rgb(207 174 106);
+  --palette-tie-light: rgb(226 200 143);
+  --palette-tie-print: rgb(141 106 44);
+  --palette-black: rgb(0 0 0);
 
   /* Feedback */
   --palette-green-400: oklch(78% 0.17 152);
   --palette-amber-400: oklch(83% 0.16 85);
   --palette-red-400: oklch(69% 0.2 22);
 
-  /* Alpha whites, for hairlines, veils and glows over dark surfaces. */
-  --palette-alpha-02: rgb(255 255 255 / 0.02);
-  --palette-alpha-04: rgb(255 255 255 / 0.04);
-  --palette-alpha-06: rgb(255 255 255 / 0.06);
-  --palette-alpha-08: rgb(255 255 255 / 0.08);
-  --palette-alpha-10: rgb(255 255 255 / 0.1);
-  --palette-alpha-12: rgb(255 255 255 / 0.12);
-  --palette-alpha-16: rgb(255 255 255 / 0.16);
-  --palette-alpha-20: rgb(255 255 255 / 0.2);
-  --palette-alpha-24: rgb(255 255 255 / 0.24);
-  --palette-alpha-64: rgb(255 255 255 / 0.64);
+  /* Bone at low alpha, for hairlines. */
+  --palette-bone-04: rgb(236 230 214 / 0.04);
+  --palette-bone-08: rgb(236 230 214 / 0.08);
+  --palette-bone-16: rgb(236 230 214 / 0.16);
+  --palette-bone-30: rgb(236 230 214 / 0.3);
 
-  /* Alpha blacks, for scrims and shadows. */
-  --palette-shadow-24: rgb(0 0 0 / 0.24);
-  --palette-shadow-48: rgb(0 0 0 / 0.48);
-  --palette-shadow-72: rgb(0 0 0 / 0.72);
+  /* The dark at decreasing strength, for falloff around the light. */
+  --palette-dark-98: rgb(10 17 13 / 0.98);
+  --palette-dark-94: rgb(10 17 13 / 0.94);
+  --palette-dark-86: rgb(10 17 13 / 0.86);
+  --palette-dark-55: rgb(10 17 13 / 0.55);
+  --palette-dark-00: rgb(10 17 13 / 0);
 
-  /* Brand at low alpha, for tinted fills and glows. */
-  --palette-brand-alpha-08: oklch(72% 0.13 251 / 0.08);
-  --palette-brand-alpha-16: oklch(72% 0.13 251 / 0.16);
-  --palette-brand-alpha-32: oklch(72% 0.13 251 / 0.32);
-  --palette-cyan-alpha-12: oklch(79% 0.13 200 / 0.12);
+  /* Shadows cast by real things. */
+  --palette-shadow-70: rgb(0 0 0 / 0.7);
+  --palette-shadow-45: rgb(0 0 0 / 0.45);
+  --palette-shadow-08: rgb(0 0 0 / 0.08);
+  --palette-gloss: rgb(255 255 255 / 0.5);
+  --palette-gloss-soft: rgb(255 255 255 / 0.13);
+
+  --palette-tie-10: rgb(207 174 106 / 0.1);
+  --palette-tie-35: rgb(207 174 106 / 0.35);
+  --palette-tie-00: rgb(207 174 106 / 0);
   --palette-transparent: rgb(0 0 0 / 0);
+
+  /* The record. */
+  --palette-vinyl: rgb(17 18 17);
+  --palette-vinyl-groove: rgb(38 40 38);
+  --palette-wax: rgb(142 43 34);
 
   /* ---------------------------------------------------------------------
    * LAYER 2: SEMANTIC ROLES
    * ------------------------------------------------------------------ */
 
   /* Surfaces. One step per level of elevation, lightest last. */
-  --surface: var(--palette-neutral-990);
-  --surface-subtle: var(--palette-neutral-975);
-  --surface-raised: var(--palette-neutral-950);
-  --surface-inset: var(--palette-neutral-900);
-  --surface-overlay: var(--palette-neutral-975);
-  --surface-hover: var(--palette-alpha-04);
-  --surface-active: var(--palette-alpha-08);
+  --surface: var(--palette-loden-950);
+  --surface-subtle: var(--palette-loden-900);
+  --surface-raised: var(--palette-loden-850);
+  --surface-inset: var(--palette-loden-800);
+  --surface-hover: var(--palette-bone-04);
+  --surface-active: var(--palette-bone-08);
 
   /* Text */
-  --ink: var(--palette-neutral-50);
-  --ink-muted: var(--palette-neutral-400);
-  --ink-faint: var(--palette-neutral-600);
-  --ink-inverse: var(--palette-neutral-1000);
+  --ink: var(--palette-bone-100);
+  --ink-muted: var(--palette-bone-300);
+  --ink-faint: var(--palette-bone-500);
+  --ink-inverse: var(--palette-type);
 
-  /* Lines. Stepped up alongside the surfaces: white alpha over a lifted
-   * ground has less contrast to work with than the same alpha over black. */
-  --line: var(--palette-alpha-10);
-  --line-strong: var(--palette-alpha-20);
-  --line-faint: var(--palette-alpha-06);
+  /* Lines */
+  --line: var(--palette-bone-16);
+  --line-strong: var(--palette-bone-30);
+  --line-faint: var(--palette-bone-08);
 
   /* Accent */
-  --accent: var(--palette-brand-400);
-  --accent-hover: var(--palette-brand-300);
-  --accent-ink: var(--palette-neutral-1000);
-  --accent-soft: var(--palette-brand-alpha-08);
-  --accent-line: var(--palette-brand-alpha-32);
+  --accent: var(--palette-tie);
+  --accent-hover: var(--palette-tie-light);
+  --accent-soft: var(--palette-tie-10);
+  --accent-line: var(--palette-tie-35);
+  --accent-none: var(--palette-tie-00);
 
   /* Feedback */
   --success: var(--palette-green-400);
@@ -124,48 +114,57 @@
   --danger: var(--palette-red-400);
 
   /* Focus */
-  --focus-ring: var(--palette-brand-400);
+  --focus-ring: var(--palette-tie);
 
-  /* Signature gradient */
-  --gradient-from: var(--palette-brand-300);
-  --gradient-via: var(--palette-brand-400);
-  --gradient-to: var(--palette-cyan-400);
+  /* Falloff into the dark, for headers, captions and the wall's edges. */
+  --dark-solid: var(--palette-dark-98);
+  --dark-strong: var(--palette-dark-94);
+  --dark-mid: var(--palette-dark-86);
+  --dark-soft: var(--palette-dark-55);
+  --dark-none: var(--palette-dark-00);
 
-  /* Decorative effects, consumed by GSAP-driven custom properties. */
-  --glow: var(--palette-brand-alpha-16);
-  --glow-strong: var(--palette-brand-alpha-32);
-  --spotlight: var(--palette-alpha-08);
-  --grid-line: var(--palette-alpha-06);
-  --scrim: var(--palette-shadow-72);
-  --shadow-color: var(--palette-shadow-48);
-  --fade-out: var(--palette-transparent);
+  /* Shadows */
+  --shadow-deep: var(--palette-shadow-70);
+  --shadow-near: var(--palette-shadow-45);
+  --shadow-edge: var(--palette-shadow-08);
 
-  /* Mask stops. CSS masks default to mask-mode: alpha, so only the alpha
-   * channel matters, so any opaque colour keeps pixels and transparent drops
-   * them. */
-  --mask-keep: var(--palette-neutral-1000);
+  /* Paper: the calling card and the blank canvas on the wall */
+  --paper-from: var(--palette-paper-light);
+  --paper-to: var(--palette-paper-dark);
+  --paper-ink: var(--palette-type);
+  --paper-line: var(--palette-tie-print);
+  --paper-gloss: var(--palette-gloss);
+  --canvas-from: var(--palette-canvas-light);
+  --canvas-to: var(--palette-canvas-dark);
+
+  /* The record */
+  --vinyl: var(--palette-vinyl);
+  --vinyl-groove: var(--palette-vinyl-groove);
+  --vinyl-sheen: var(--palette-gloss-soft);
+  --label-a: var(--palette-tie);
+  --label-b: var(--palette-wax);
+
+  --mask-keep: var(--palette-black);
   --mask-drop: var(--palette-transparent);
 
-  /* Selection & scrollbar */
-  --selection-bg: var(--palette-brand-alpha-32);
-  --scrollbar-thumb: var(--palette-alpha-12);
-  --scrollbar-thumb-hover: var(--palette-alpha-24);
+  --selection-bg: var(--palette-tie);
+  --scrollbar-thumb: var(--palette-loden-600);
 
   /* ---------------------------------------------------------------------
    * Syntax highlighting. Shiki runs with the `css-variables` theme so code
    * blocks resolve through the token system like everything else.
    * ------------------------------------------------------------------ */
-  --shiki-foreground: var(--palette-neutral-200);
+  --shiki-foreground: var(--palette-bone-100);
   --shiki-background: var(--palette-transparent);
-  --shiki-token-constant: var(--palette-brand-300);
-  --shiki-token-string: var(--palette-cyan-400);
-  --shiki-token-comment: var(--palette-neutral-600);
-  --shiki-token-keyword: var(--palette-brand-400);
-  --shiki-token-parameter: var(--palette-neutral-200);
-  --shiki-token-function: var(--palette-brand-300);
-  --shiki-token-string-expression: var(--palette-cyan-400);
-  --shiki-token-punctuation: var(--palette-neutral-500);
-  --shiki-token-link: var(--palette-cyan-400);
+  --shiki-token-constant: var(--palette-tie-light);
+  --shiki-token-string: var(--palette-bone-300);
+  --shiki-token-comment: var(--palette-bone-500);
+  --shiki-token-keyword: var(--palette-tie);
+  --shiki-token-parameter: var(--palette-bone-100);
+  --shiki-token-function: var(--palette-tie-light);
+  --shiki-token-string-expression: var(--palette-bone-300);
+  --shiki-token-punctuation: var(--palette-bone-500);
+  --shiki-token-link: var(--palette-bone-300);
 }
 
 /* ---------------------------------------------------------------------
@@ -180,31 +179,20 @@
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-raised: var(--surface-raised);
   --color-surface-inset: var(--surface-inset);
-  --color-surface-overlay: var(--surface-overlay);
   --color-surface-hover: var(--surface-hover);
   --color-surface-active: var(--surface-active);
-
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-faint: var(--ink-faint);
   --color-ink-inverse: var(--ink-inverse);
-
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-line-faint: var(--line-faint);
-
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-accent-line: var(--accent-line);
-
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-
-  --color-glow: var(--glow);
-  --color-grid-line: var(--grid-line);
-  --color-scrim: var(--scrim);
-  --color-fade-out: var(--fade-out);
 }

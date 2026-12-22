@@ -1,16 +1,16 @@
-import { getCopy } from "copy-ink/server";
-
 import "~/copy-ink.setup";
+import { getGlobal } from "@/lib/content";
 import { ogContentType, ogImage, ogSize } from "@/lib/og";
 
 export const size = ogSize;
 export const contentType = ogContentType;
-export const alt = "Richard Senger, Software Engineer";
+export const alt = "Richard Senger, software engineer in Vienna";
 
 export default async function Image() {
-  const copy = await getCopy({ scope: "" });
+  const global = await getGlobal();
   return ogImage({
-    eyebrow: copy.get("hero.eyebrow"),
-    title: copy.get("hero.headline"),
+    eyebrow: "Good day. I’m",
+    title: global.get("siteName"),
+    meta: `${global.get("role")}, ${global.get("location").split(",")[0]}`,
   });
 }

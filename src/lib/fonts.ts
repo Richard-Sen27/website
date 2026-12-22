@@ -1,18 +1,19 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Pinyon_Script, Sorts_Mill_Goudy } from "next/font/google";
 
-/**
- * Geist is Vercel's typeface and the one Next.js ships its own surfaces in,
- * which makes it the right anchor for this design direction. next/font
- * self-hosts it, so no request leaves the origin.
- */
-export const geistSans = Geist({
-  variable: "--font-geist-sans",
+/** Names, headings and running text. A revival of Goudy Old Style, 1915. */
+export const goudy = Sorts_Mill_Goudy({
+  variable: "--font-goudy",
+  weight: "400",
+  style: ["normal", "italic"],
   subsets: ["latin"],
   display: "swap",
 });
 
-export const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+/** Engraver's script. Used in one place only, the name on the calling card. */
+export const pinyon = Pinyon_Script({
+  variable: "--font-pinyon",
+  weight: "400",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
