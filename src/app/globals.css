@@ -634,8 +634,20 @@
     animation-delay: 0.7s !important;
   }
 
-  .hello h1 span:first-child {
+  .hello h1 > span:first-child {
     text-align: right;
+  }
+
+  /* For a signed-in editor: outlines take the colour of the text, which is
+   * transparent here, and the soft edge would cut them off. */
+  .hello h1 [data-copy-field] {
+    color: var(--ink);
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hello > :is(h1, .lead):has([data-copy-field]) {
+    -webkit-mask: none;
+    mask: none;
   }
 
   /* Lit letters, see HomeScene. Selected text needs its colour back. */
@@ -1599,7 +1611,7 @@
       line-height: 0.86;
     }
 
-    .hello h1 span {
+    .hello h1 > span {
       display: block;
       text-align: left !important;
     }

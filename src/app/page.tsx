@@ -41,7 +41,12 @@ export default async function HomePage() {
       <section id="hello" className="hello">
         <Greeting />
         <h1>
-          <span>{first}</span> <span>{rest.join(" ")}</span>
+          <span>
+            <Copy field="siteName" scope="_global" format={() => first} />
+          </span>{" "}
+          <span>
+            <Copy field="siteName" scope="_global" format={() => rest.join(" ")} />
+          </span>
         </h1>
         <p className="lead"><Copy field="hero.lead" /></p>
       </section>
