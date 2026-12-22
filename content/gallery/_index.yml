@@ -28,17 +28,17 @@ places:
     title: "London"
     caption: "2026, Lodo Technologies"
     text: >-
-      Software and product engineering at Lodo Technologies. I built AI agent
-      systems, ran user interviews and looked after the infrastructure.
+      A summer of building AI agent systems, interviewing users and looking
+      after the infrastructure.
   - id: "prague"
     title: "Prague"
     caption: "2025, EUDIS Defence Hackathon"
-    text: "First place at the EUDIS Defence Hackathon, in May 2025."
+    text: "I came for the EUDIS Defence Hackathon in May 2025 and left with first place."
   - id: "vienna"
     title: "Vienna"
     caption: "2026, OpenClaw Hack_001"
-    text: "First place at OpenClaw Hack_001, held by HOIV and The Residency in March 2026."
+    text: "First place on home ground, at OpenClaw Hack_001, held by HOIV and The Residency in March 2026."
   - id: "brussels"
     title: "Brussels"
     caption: "2024, dAGI Hackathon"
-    text: "Third place at the dAGI Hackathon, in July 2024."
+    text: "Third place at the dAGI Hackathon, held by dAGI House in July 2024."

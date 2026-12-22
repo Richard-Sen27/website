@@ -1,8 +1,8 @@
 title: "GDPR Compliance Platform"
 summary: >-
-  Connects to a company's mail, file servers and code repositories, maps what
-  personal data they actually hold, and generates the GDPR documentation that
-  describes it. Built at OpenHack Vienna.
+  Connects to a company's mail, file servers and code repositories, maps the
+  personal data they actually hold, and generates the GDPR documentation to
+  match. Built at OpenHack Vienna.
 category: "AI & ML"
 year: "2026"
 role: "Engineer"
@@ -26,16 +26,15 @@ problem: |
   mailbox, file share and repository in the organisation by hand.
 
 approach: |
-  The platform connects to the systems a company already runs, meaning mail,
-  file servers and code repositories, and works out what personal data is in
-  them and how it moves between them. That map then drives the documents GDPR
-  requires, plus a score for how complete each one is.
+  The platform connects to the systems a company already runs and works out what
+  personal data is in them and how it moves between them. That map then drives
+  the documents GDPR requires, with a score for how complete each one is.
 
-  Models run locally through Ollama rather than through a hosted API. The whole
-  job of this tool is reading a company's most sensitive data, so shipping that
-  data off to a third party to analyse would rather defeat the point.
+  Models run locally through Ollama. The whole job of this tool is reading a
+  company's most sensitive data, so posting that data to a third party for
+  analysis would rather defeat the point.
 
 outcome: |
-  Built and demoed at OpenHack Vienna. Next.js frontend, Python analysis
-  backend, PostgreSQL, and the whole thing containerised so it can run on
-  premise.
+  Built and demoed at OpenHack Vienna, with a Next.js frontend, a Python
+  analysis backend and PostgreSQL. It is containerised so it can run on the
+  company's own premises.

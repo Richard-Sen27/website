@@ -1,8 +1,8 @@
 title: "Schematic Verification Platform"
 summary: >-
-  Full-stack tool for Pörner GmbH that cross-checks building schematics against
-  equipment lists and flags missing or corrupted documents, replacing a manual
-  verification process with a custom OCR pipeline.
+  A full-stack tool for Pörner GmbH that cross-checks building schematics
+  against equipment lists and flags missing or corrupted documents. A custom OCR
+  pipeline does the reading that used to be done by hand.
 category: "AI & ML"
 year: "2025"
 role: "Full-stack engineer"
@@ -18,10 +18,10 @@ tags:
   - "Client work"
 
 problem: |
-  Engineering plans and the records that describe them, things like equipment
-  lists and asset registers, are supposed to agree with each other. They drift
-  apart instead, and catching that meant an engineer reading large format PDF
-  schematics against a spreadsheet by hand.
+  Engineering plans and the records that describe them, such as equipment lists
+  and asset registers, are supposed to agree with each other. In time they drift
+  apart, and catching that meant an engineer reading large format PDF schematics
+  against a spreadsheet.
 
   It was worst when onboarding a new client whose plans only existed as printed
   documents, with no structured data behind them at all.
@@ -36,6 +36,6 @@ approach: |
   client's own environment.
 
 outcome: |
-  A document by document manual check became an automated pass that only
-  surfaces the discrepancies, which is what made scanned-only plan sets
-  practical to take on at all.
+  The document by document check is now an automated pass that only surfaces the
+  discrepancies. That is what made plans that exist only as scans practical to
+  take on at all.

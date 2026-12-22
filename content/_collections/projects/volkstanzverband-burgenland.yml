@@ -1,8 +1,8 @@
 title: "Volkstanzverband Burgenland"
 summary: >-
-  Migrated the Burgenland folk dance association off legacy WordPress onto a
-  self-hosted Next.js site with Strapi CMS, so the committee can publish without
-  a developer in the loop.
+  A new home for the Burgenland folk dance association, moved from an old
+  WordPress site to self-hosted Next.js with Strapi CMS, so the committee can
+  publish for itself.
 category: "Web platforms"
 year: "2025"
 role: "Webmaster and solo developer"
@@ -19,17 +19,16 @@ tags:
 
 problem: |
   The association's WordPress site had got slow and awkward to maintain, and the
-  people who actually needed to publish events had to ask someone else to do it
-  for them.
+  people with events to announce had to ask someone else to do it for them.
 
 approach: |
-  A Next.js frontend against a self-hosted Strapi instance, with the content
-  modelled around what the committee actually publishes, so events, groups and
-  announcements rather than WordPress pages.
+  A Next.js frontend with a self-hosted Strapi instance behind it. The content
+  is modelled around what the committee actually publishes: events, groups and
+  announcements.
 
   It runs on Hetzner, containerised with Docker and managed through Dokploy,
   which keeps the running cost low and the deployment repeatable.
 
 outcome: |
-  The committee now publishes directly. I was elected webmaster of the
-  association and still maintain the site.
+  The committee now publishes directly. I have since been elected webmaster of
+  the association, and still maintain the site.

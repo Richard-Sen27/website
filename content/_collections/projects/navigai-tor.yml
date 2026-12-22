@@ -18,15 +18,15 @@ tags:
   - "Competition"
 
 problem: |
-  A container ship under kite assistance does not want the shortest route, it
-  wants the one where the wind does the most work. Which route that is depends
-  on wave height, current and weather along every leg, and all of those keep
-  changing while the ship is still sailing.
+  A container ship with a kite is best served by the route where the wind does
+  the most work, even if it is not the shortest. Which one that is depends on
+  wave height, current and weather along every leg, and all of those keep
+  changing while the ship is under way.
 
 approach: |
   We built a full-stack application that pulls in wind, wave and current data
-  and scores candidate routes on the fuel a kite assisted vessel would actually
-  burn along each one, instead of on distance.
+  and scores candidate routes on the fuel a kite-assisted vessel would actually
+  burn along each one.
 
   A Python service does the routing and the environmental modelling. A Next.js
   frontend draws the candidate routes and the trade-offs between them.
