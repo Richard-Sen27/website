@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { CopyReader } from "copy-ink/server";
 
+import Reveal from "@/components/motion/Reveal";
 import Quiet from "@/components/stage/Quiet";
 import Paragraphs from "@/components/ui/Paragraphs";
 
@@ -22,7 +23,7 @@ export default function LegalPage({
   return (
     <div className="container-prose">
       <Quiet />
-      <div className="flex flex-col gap-5">
+      <Reveal className="flex flex-col gap-5">
         <p className="note">{copy.get("hero.eyebrow")}</p>
         <h1>{copy.get("hero.headline")}</h1>
         <p>
@@ -31,7 +32,7 @@ export default function LegalPage({
         {updated ? (
           <p className="note">Last updated: {updated}</p>
         ) : null}
-      </div>
+      </Reveal>
 
       <div className="mt-14 flex flex-col gap-12">{children}</div>
     </div>
@@ -46,10 +47,10 @@ export function LegalSection({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4">
+    <Reveal as="section" className="flex flex-col gap-4">
       <h2 className="text-(length:--text-h3)">{heading}</h2>
       <div className="prose-ink">{children}</div>
-    </section>
+    </Reveal>
   );
 }
 

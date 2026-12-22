@@ -1,9 +1,9 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { damask } from "./damask";
+import { usePassage } from "./usePassage";
 import { useOutfit } from "./wardrobe";
 import {
   clamp,
@@ -26,57 +26,13 @@ const LEAN = 0.16;
 /** Where the floor goes while nobody stands on it: below the window, for reading. */
 const NO_FLOOR = 1.14;
 
-const onWall = (path: string) => path.startsWith("/projects");
-
 export default function Stage() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const figure = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
   const outfit = useOutfit();
-  const router = useRouter();
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove("leaving", "to-wall", "turning");
-    root.classList.toggle("onwall", onWall(pathname));
-    root.classList.toggle("onhome", pathname === "/");
-  }, [pathname]);
-
-  /* Lets the page go before the next one arrives. Listens on body, which is
-   * below React's own listener and above the wall, whose drag guard must be
-   * able to stop a click first. */
-  useEffect(() => {
-    let timer = 0;
-    const onClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element).closest?.("a");
-      if (!link || link.target || link.hasAttribute("download") || link.origin !== location.origin) return;
-      const from = location.pathname;
-      const to = link.pathname;
-      if (to === from || /^\/(admin|api)|\.\w+$/.test(to) || isCalm()) return;
-
-      const within = onWall(from) && onWall(to);
-      if (within && from === "/projects") return;
-      event.preventDefault();
-      const root = document.documentElement;
-      root.classList.add(within ? "turning" : "leaving");
-      if (!within && (onWall(from) || onWall(to))) {
-        root.classList.add("to-wall");
-        stage.dim = 0;
-      }
-      clearTimeout(timer);
-      timer = window.setTimeout(
-        () => router.push(link.pathname + link.search + link.hash),
-        within ? 220 : 420,
-      );
-    };
-    document.body.addEventListener("click", onClick);
-    return () => {
-      clearTimeout(timer);
-      document.body.removeEventListener("click", onClick);
-    };
-  }, [router]);
+  usePassage();
 
   useEffect(() => {
     const cv = canvas.current;
