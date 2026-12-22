@@ -1,23 +1,15 @@
 meta:
   title: "About"
-  description: "Richard Senger, software engineer in Vienna. HTL Spengergasse graduate, four-time hackathon winner, currently building agentic AI systems at Lodo Technologies in London."
+  description: "Richard Senger, software engineer in Vienna. Computer Science student at TU Munich, with nine podium places at hackathons and competitions, five of them first."
 
 hero:
-  eyebrow: "About"
-  headline: "Engineer, based in Vienna."
+  headline: "I am Richard Senger, a software engineer in Vienna."
   intro: >-
     I build full-stack products and applied AI systems. Most of what I have
     shipped started out as somebody doing a job by hand: checking schematics
     against equipment lists, typing criminal records into spreadsheets, chasing
     compliance documents around a company. Then it became software that does
     the job instead.
-
-portrait:
-  _type: image
-  src: "/portrait.webp"
-  alt: "Portrait of Richard Senger"
-  width: 224
-  height: 336
 
 bio:
   heading: "How I work"
@@ -58,20 +50,22 @@ pillars:
         off SVN onto GitLab and built the pipelines that replaced it.
 
 experience:
-  heading: "Experience"
+  heading: "Where I have been"
   items:
     - period: "Aug 2026 - Sep 2026"
       title: "Software & Product Engineer"
       org: "Lodo Technologies, London"
+      painting: "london"
       body: >-
-        Designing and building agentic architectures and AI agent systems, and
-        turning product requirements into technical specifications and
-        roadmaps. I also lead market research, which means planning and running
-        user interviews to check the product is going somewhere useful, and I
-        look after DevOps, infrastructure and the CI/CD pipelines.
+        I designed and built agentic architectures and AI agent systems, and
+        turned product requirements into technical specifications and roadmaps.
+        I also led the market research, which meant planning and running user
+        interviews to check that the product was going somewhere useful, and
+        looked after DevOps, infrastructure and the CI/CD pipelines.
     - period: "Nov 2024 - Present"
       title: "Software Engineer"
-      org: "Art 4 Art Theaterservice, hybrid"
+      org: "Art for Art Theaterservice, Vienna"
+      painting: "theatre"
       body: >-
         Setting up DevOps infrastructure and building a web client to gradually
         replace the legacy Java one. I migrated the company from SVN to GitLab
@@ -85,10 +79,27 @@ experience:
         Academy in Next.js against their existing backend, and extended their
         BIRT report templates. I presented the results to the VP of Engineering
         and the changes went to production before the internship ended.
+    - period: "Aug 2023"
+      title: "Web Development Intern"
+      org: "DK Dynamics GmbH, Vienna"
+      body: >-
+        My first internship. I built an internal tool on my own, with React and
+        Tailwind in front, Express and TypeScript behind it, and MongoDB for the
+        data.
 
 education:
-  heading: "Education"
+  heading: "Where I have studied"
   items:
+    - period: "Oct 2026 - Present"
+      title: "B.Sc. Computer Science"
+      org: "Technical University of Munich"
+      body: ""
+    - period: "Feb 2024 - Jun 2025"
+      title: "Computer Science courses"
+      org: "TU Wien"
+      body: >-
+        Taken alongside school, through a programme that lets pupils attend
+        university early.
     - period: "Sep 2021 - Jun 2026"
       title: "Matura, Information Technology"
       org: "HTL Spengergasse, Vienna"
@@ -101,9 +112,19 @@ education:
 awards:
   heading: "Awards & competitions"
   body: >-
-    Eight placements across national championships and hackathons, four of them
+    Ten awards from national championships and hackathons, five of them for
     first place.
   items:
+    - date: "Nov 2026"
+      place: "1st"
+      title: "KI Challenge"
+      org: "Dachverband der österreichischen Sozialversicherungen"
+      note: ""
+    - date: "Oct 2026"
+      place: "1st"
+      title: "Hack-Nation, Munich hub"
+      org: "Hack-Nation"
+      note: "For Amber, an atlas of rare diseases."
     - date: "Mar 2026"
       place: "1st"
       title: "OpenClaw Hack_001 Vienna"
@@ -147,7 +168,38 @@ awards:
       org: "Dachverband der österreichischen Sozialversicherungen"
       note: ""
 
+asides:
+  heading: "A few more things"
+  items:
+    - title: "I look after a folk dance association"
+      body: >-
+        I rebuilt the website of the Volkstanzverband Burgenland so its committee
+        could publish without me. They then elected me webmaster.
+      link:
+        label: "How that went"
+        href: "/projects/volkstanzverband-burgenland"
+    - title: "I wrote the tool this page is edited with"
+      body: >-
+        The words here live in a small content system of my own, copy-ink. It is
+        open source, and other people can use it too.
+      link:
+        label: "About copy-ink"
+        href: "/projects/copy-ink"
+    - title: "I check the books"
+      body: >-
+        I am an auditor of the Austrian Excellence Society and go through its
+        accounts once a year. At school I helped others get ready for their
+        maths exams.
+    - title: "I speak four languages"
+      body: >-
+        German is my first language and I am at home in English. My Slovak is
+        good enough for a conversation, my Russian only for a very short one.
+
 stack:
   heading: "Tools"
-  body: "Grouped by where they sit in the stack."
 
+farewell:
+  heading: "Thank you for reading this far"
+  body: "If something here made you curious, I would be glad to hear from you."
+  card: "Contact me"
+  wall: "Visit the gallery"

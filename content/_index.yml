@@ -1,69 +1,38 @@
 meta:
   title: "Richard Senger | Software Engineer"
-  description: "Software engineer in Vienna building full-stack products and applied AI systems. Four-time hackathon winner, currently at Lodo Technologies in London."
+  description: "Software engineer in Vienna building full-stack products and applied AI systems. Nine podium places at hackathons and competitions, five of them first."
 
+# The greeting before the name follows the visitor's clock and is not stored here.
+# The name itself is siteName in _global.yml.
 hero:
-  eyebrow: "Software Engineer · Vienna"
-  headline: "I am Richard Senger. I turn manual work into software."
-  subheadline: >-
-    Full-stack product engineering and applied AI. Most of it is ERP platforms,
-    OCR pipelines, route optimisation and compliance tooling, which is to say
-    systems that have to keep being right while people rely on them.
-  primaryCta:
-    label: "See my work"
-    href: "/projects"
-  secondaryCta:
-    label: "Get in touch"
-    href: "/contact"
+  lead: >-
+    A software engineer in Vienna who cares about the details, including the
+    ones you only notice when they are missing.
+
+about:
+  heading: "A little about me"
+  body: >-
+    I build whole products, from the way the data is modelled to the way a
+    button feels when you press it. Interfaces are the part I linger on.
+
+
+    Much of what I know comes from hackathons, which teach you to decide quickly
+    what does not need to be built. The rest comes from work that has to keep
+    running after I hand it over.
+  path: >-
+    In October 2026 I began studying Computer Science at the Technical
+    University of Munich, after school at HTL Spengergasse and a summer at Lodo
+    Technologies in London. Since 2024 I have also been building software for
+    Art for Art Theaterservice in Vienna.
+  cta: "Read more"
 
 work:
-  eyebrow: "Selected work"
-  heading: "Things I have shipped"
-  body: >-
-    A diploma ERP platform, a national AI championship winner, an open source
-    CMS, and client work that is still running.
-  cta:
-    label: "All projects"
-    href: "/projects"
+  heading: "Some things I have made"
+  body: "Every project has a painting of its own. Come in and have a look around."
+  cta: "Visit the gallery"
 
-recognition:
-  eyebrow: "Recognition"
-  heading: "Eight placements, four of them first"
-  body: "National championships and hackathons in Vienna, Prague and Brussels."
-  cta:
-    label: "Full list"
-    href: "/about"
-  items:
-    - place: "1st"
-      title: "Austrian National AI Championship"
-      org: "BWKI 2024"
-    - place: "1st"
-      title: "EUDIS Defence Hackathon"
-      org: "Prague, 2025"
-    - place: "1st"
-      title: "OpenClaw Hack_001"
-      org: "Vienna, 2026"
-
-stack:
-  eyebrow: "Stack"
-  heading: "What I build with"
-  body: >-
-    The tools I reach for most often. I would rather know a few of them
-    properly than collect them.
-
-writing:
-  eyebrow: "Writing"
-  heading: "Notes from the work"
-  body: >-
-    Occasional posts about engineering decisions, things that broke, and what
-    I would do differently.
-  cta:
-    label: "All posts"
-    href: "/blog"
-
-contactCta:
-  heading: "Have something you want built?"
-  body: "I am open to interesting problems, contract work and collaboration."
-  cta:
-    label: "Start a conversation"
-    href: "/contact"
+card:
+  heading: "It was a pleasure"
+  body: "Here is my card."
+  turn: "Turn it over"
+  save: "Save to contacts"

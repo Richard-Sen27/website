@@ -8,24 +8,55 @@ import type { Post } from "./posts";
 
 type Json = Record<string, unknown>;
 
+const PERSON = absoluteUrl("/#person");
+
 export function personSchema(options: {
   role: string;
   description: string;
+  email: string;
+  city: string;
+  country: string;
   socials: string[];
-  location: string;
+  university?: string;
+  school?: string;
+  awards: string[];
+  skills: string[];
 }): Json {
+  const [givenName, ...rest] = site.name.split(" ");
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    // One identity for every page that mentions him.
+    "@id": PERSON,
     name: site.name,
+    givenName,
+    familyName: rest.join(" "),
     url: absoluteUrl("/"),
+    mainEntityOfPage: absoluteUrl("/about"),
+    image: absoluteUrl("/art/portrait.webp"),
     jobTitle: options.role,
     description: options.description,
+    email: `mailto:${options.email}`,
     sameAs: options.socials,
     address: {
       "@type": "PostalAddress",
-      addressCountry: options.location,
+      addressLocality: options.city,
+      addressCountry: options.country,
     },
+    ...(options.university ? { affiliation: { "@type": "CollegeOrUniversity", name: options.university } } : {}),
+    ...(options.school ? { alumniOf: { "@type": "EducationalOrganization", name: options.school } } : {}),
+    award: options.awards,
+    knowsAbout: options.skills,
+  };
+}
+
+/** Marks a page as being about a person rather than merely by them. */
+export function profileSchema(person: Json): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: absoluteUrl("/about"),
+    mainEntity: person,
   };
 }
 
@@ -51,8 +82,8 @@ export function blogPostingSchema(post: Post): Json {
     dateModified: post.updated ?? post.date,
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    author: { "@type": "Person", name: site.name, url: absoluteUrl("/") },
-    publisher: { "@type": "Person", name: site.name },
+    author: { "@type": "Person", "@id": PERSON, name: site.name, url: absoluteUrl("/") },
+    publisher: { "@type": "Person", "@id": PERSON, name: site.name },
     image: absoluteUrl(`/blog/${post.slug}/opengraph-image`),
     keywords: post.tags?.join(", "),
   };
@@ -73,7 +104,7 @@ export function creativeWorkSchema(options: {
     url: absoluteUrl(`/projects/${options.slug}`),
     dateCreated: options.year,
     keywords: options.keywords.join(", "),
-    creator: { "@type": "Person", name: site.name, url: absoluteUrl("/") },
+    creator: { "@type": "Person", "@id": PERSON, name: site.name, url: absoluteUrl("/") },
   };
 }
 

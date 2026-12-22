@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 import type { CopyReader } from "copy-ink/server";
 
 import Reveal from "@/components/motion/Reveal";
-import { Eyebrow } from "@/components/ui";
+import Quiet from "@/components/stage/Quiet";
+import Paragraphs from "@/components/ui/Paragraphs";
+
+export { Paragraphs };
 
 /**
  * Shared shell for the imprint and privacy pages. Both are a heading plus a run
@@ -18,15 +21,16 @@ export default function LegalPage({
   const updated = copy.has("hero.updated") ? copy.get("hero.updated") : "";
 
   return (
-    <div className="container-prose py-20 md:py-28">
+    <div className="container-prose">
+      <Quiet />
       <Reveal className="flex flex-col gap-5">
-        <Eyebrow>{copy.get("hero.eyebrow")}</Eyebrow>
-        <h1 className="text-(length:--text-h1)">{copy.get("hero.headline")}</h1>
-        <p className="text-lg leading-relaxed text-ink-muted">
+        <p className="note">{copy.get("hero.eyebrow")}</p>
+        <h1>{copy.get("hero.headline")}</h1>
+        <p>
           {copy.get("hero.intro")}
         </p>
         {updated ? (
-          <p className="font-mono text-xs text-ink-faint">Last updated: {updated}</p>
+          <p className="note">Last updated: {updated}</p>
         ) : null}
       </Reveal>
 
@@ -45,26 +49,8 @@ export function LegalSection({
   return (
     <Reveal as="section" className="flex flex-col gap-4">
       <h2 className="text-(length:--text-h3)">{heading}</h2>
-      <div className="prose-ink text-base">{children}</div>
+      <div className="prose-ink">{children}</div>
     </Reveal>
-  );
-}
-
-/**
- * Renders a copy block's paragraphs. YAML folded scalars separate paragraphs
- * with a blank line, which survives as "\n\n".
- */
-export function Paragraphs({ text }: { text: string }) {
-  return (
-    <>
-      {text
-        .split(/\n{2,}/)
-        .map((paragraph) => paragraph.trim())
-        .filter(Boolean)
-        .map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
-    </>
   );
 }
 
@@ -76,7 +62,7 @@ export function DetailList({ items }: { items: [string, string][] }) {
   return (
     <ul className="flex flex-col gap-1 not-prose">
       {present.map(([label, value]) => (
-        <li key={label} className="flex flex-wrap gap-x-2 text-base">
+        <li key={label} className="flex flex-wrap gap-x-2">
           <span className="text-ink-faint">{label}:</span>
           <span className="text-ink-muted">{value}</span>
         </li>

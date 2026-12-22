@@ -21,10 +21,10 @@ export default async function Image({
   const project = await getItem("projects", slug);
 
   return ogImage({
-    eyebrow: "Project",
+    eyebrow: "Made by Richard Senger",
     title: project ? field(project, "title") : "Project",
     meta: project
-      ? [field(project, "year"), field(project, "role")].filter(Boolean).join(" · ")
+      ? [field(project, "year"), field(project, "role")].filter(Boolean).join(", ")
       : undefined,
   });
 }

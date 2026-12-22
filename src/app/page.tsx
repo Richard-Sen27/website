@@ -1,153 +1,106 @@
 import type { Metadata } from "next";
-import { getCopy, getList } from "copy-ink/server";
+import Link from "next/link";
+import { getCopy } from "copy-ink/server";
 
-import Hero from "@/components/home/Hero";
+import CardScene, { Greeting } from "@/components/home/HomeScene";
 import JsonLd from "@/components/JsonLd";
-import PostCard from "@/components/PostCard";
-import ProjectCard from "@/components/ProjectCard";
 import Reveal from "@/components/motion/Reveal";
-import StackGrid from "@/components/StackGrid";
-import { ArrowIcon, ButtonLink, Section, SectionHeader } from "@/components/ui";
-import {
-  flag,
-  getGlobal,
-  objectList,
-  type SocialLink,
-  type StackEntry,
-} from "@/lib/content";
-import { personSchema, websiteSchema } from "@/lib/jsonld";
-import { getPosts } from "@/lib/posts";
+import { Divider } from "@/components/ui/Flourish";
+import Paragraphs from "@/components/ui/Paragraphs";
+import Framed from "@/components/wall/Framed";
+import { cardDetails } from "@/lib/card";
+import { getGlobal } from "@/lib/content";
+import { websiteSchema } from "@/lib/jsonld";
+import { person } from "@/lib/person";
+import { getPieces } from "@/lib/pieces";
 import { metadataForScope } from "@/lib/seo";
 
-interface Highlight {
-  place: string;
-  title: string;
-  org: string;
-}
+/** The three pictures on the home page, and how wide each hangs, in vw. */
+const TRIO: [slug: string, width: number][] = [
+  ["navigai-tor", 30],
+  ["copy-ink", 15],
+  ["volkstanzverband-burgenland", 14],
+];
 
 export function generateMetadata(): Promise<Metadata> {
   return metadataForScope("", "/");
 }
 
 export default async function HomePage() {
-  const [copy, global, projects, posts] = await Promise.all([
+  const [copy, global, pieces, schema] = await Promise.all([
     getCopy({ scope: "" }),
     getGlobal(),
-    getList("projects"),
-    getPosts(),
+    getPieces(),
+    person(),
   ]);
-
-  const featured = projects.filter((project) => flag(project, "featured"));
-  const stack = objectList<StackEntry>(global, "stack");
-  const recognition = objectList<Highlight>(copy, "recognition.items");
-  const socials = objectList<SocialLink>(global, "socials");
-  const latest = posts.slice(0, 3);
+  const [first, ...rest] = global.get("siteName").split(" ");
 
   return (
     <>
-      <JsonLd
-        schema={personSchema({
-          role: global.get("role"),
-          description: global.get("tagline"),
-          socials: socials.map((social) => social.href),
-          location: global.get("location"),
-        })}
-      />
+      <JsonLd schema={schema} />
       <JsonLd schema={websiteSchema(global.get("tagline"))} />
 
-      <Hero copy={copy} />
+      <section id="hello" className="hello">
+        <Greeting />
+        <h1>
+          <span>{first}</span> <span>{rest.join(" ")}</span>
+        </h1>
+        <p className="lead">{copy.get("hero.lead")}</p>
+      </section>
 
-      <Section id="work">
-        <SectionHeader
-          eyebrow={copy.get("work.eyebrow")}
-          heading={copy.get("work.heading")}
-          body={copy.get("work.body")}
-          action={
-            <ButtonLink href={copy.get("work.cta.href")} variant="secondary">
-              {copy.get("work.cta.label")}
-              <ArrowIcon />
-            </ButtonLink>
-          }
-        />
-        <Reveal stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {(featured.length ? featured : projects.slice(0, 3)).map((project) => (
-            <ProjectCard key={project.slug} item={project} compact />
-          ))}
+      <section id="about" className="beside after-host md:min-h-[150vh]" data-side="right">
+        <Reveal>
+          <h2 className="mb-7">{copy.get("about.heading")}</h2>
+          <div className="space-y-5">
+            <Paragraphs text={copy.get("about.body")} />
+          </div>
+          <Divider className="my-9" />
+          <p>{copy.get("about.path")}</p>
+          <p className="mt-8">
+            <Link href="/about" className="pen">
+              {copy.get("about.cta")}
+            </Link>
+          </p>
         </Reveal>
-      </Section>
+      </section>
 
-      {recognition.length ? (
-        <Section id="recognition">
-          <SectionHeader
-            eyebrow={copy.get("recognition.eyebrow")}
-            heading={copy.get("recognition.heading")}
-            body={copy.get("recognition.body")}
-            action={
-              <ButtonLink href={copy.get("recognition.cta.href")} variant="secondary">
-                {copy.get("recognition.cta.label")}
-                <ArrowIcon />
-              </ButtonLink>
-            }
-          />
-          <Reveal stagger className="grid gap-4 md:grid-cols-3">
-            {recognition.map((item) => (
-              <div
-                key={item.title}
-                className="flex flex-col gap-2 rounded-xl border border-line bg-surface-raised p-6"
+      <section id="glimpse" className="glimpse">
+        <Reveal className="max-w-[30rem]">
+          <h2 className="mb-7">{copy.get("work.heading")}</h2>
+          <p>{copy.get("work.body")}</p>
+          <p className="mt-5">
+            <Link href="/projects" className="pen">
+              {copy.get("work.cta")}
+            </Link>
+          </p>
+        </Reveal>
+        <div className="trio">
+          {TRIO.map(([slug, width]) => {
+            const piece = pieces.find((candidate) => candidate.id === slug);
+            return piece ? (
+              <Link
+                key={slug}
+                href={piece.href}
+                aria-label={piece.title}
+                className="lifts"
+                style={{ width: `clamp(${width * 5}px, ${width}vw, ${width * 18}px)` }}
               >
-                <span className="w-fit rounded-md border border-accent-line bg-accent-soft px-2 py-0.5 font-mono text-xs text-accent">
-                  {item.place}
-                </span>
-                <h3 className="mt-1 text-base font-medium text-ink">{item.title}</h3>
-                <p className="text-sm text-ink-muted">{item.org}</p>
-              </div>
-            ))}
-          </Reveal>
-        </Section>
-      ) : null}
+                <Framed piece={piece} alt={`Painting for ${piece.title}`} />
+              </Link>
+            ) : null;
+          })}
+        </div>
+      </section>
 
-      <Section id="stack">
-        <SectionHeader
-          eyebrow={copy.get("stack.eyebrow")}
-          heading={copy.get("stack.heading")}
-          body={copy.get("stack.body")}
-        />
-        <StackGrid stack={stack} />
-      </Section>
-
-      {latest.length ? (
-        <Section id="writing">
-          <SectionHeader
-            eyebrow={copy.get("writing.eyebrow")}
-            heading={copy.get("writing.heading")}
-            body={copy.get("writing.body")}
-            action={
-              <ButtonLink href={copy.get("writing.cta.href")} variant="secondary">
-                {copy.get("writing.cta.label")}
-                <ArrowIcon />
-              </ButtonLink>
-            }
-          />
-          <Reveal stagger className="flex flex-col">
-            {latest.map((post) => (
-              <PostCard key={post.slug} post={post} />
-            ))}
-          </Reveal>
-        </Section>
-      ) : null}
-
-      <Section id="contact">
-        <Reveal className="flex flex-col items-start gap-6 rounded-xl border border-line bg-surface-raised p-10 md:p-16">
-          <h2 className="max-w-2xl text-(length:--text-h2)">
-            {copy.get("contactCta.heading")}
-          </h2>
-          <p className="max-w-xl text-ink-muted">{copy.get("contactCta.body")}</p>
-          <ButtonLink href={copy.get("contactCta.cta.href")}>
-            {copy.get("contactCta.cta.label")}
-            <ArrowIcon />
-          </ButtonLink>
-        </Reveal>
-      </Section>
+      <CardScene
+        details={await cardDetails()}
+        copy={{
+          heading: copy.get("card.heading"),
+          body: copy.get("card.body"),
+          turn: copy.get("card.turn"),
+          save: copy.get("card.save"),
+        }}
+      />
     </>
   );
 }

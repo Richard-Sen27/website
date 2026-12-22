@@ -1,35 +1,34 @@
-import Image from "next/image";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getCopy } from "copy-ink/server";
 
-import AwardList from "@/components/AwardList";
 import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/motion/Reveal";
-import StackGrid from "@/components/StackGrid";
-import { Eyebrow, Section, SectionHeader } from "@/components/ui";
-import {
-  getGlobal,
-  image,
-  objectList,
-  type Award,
-  type SocialLink,
-  type StackEntry,
-} from "@/lib/content";
-import { breadcrumbSchema, personSchema } from "@/lib/jsonld";
+import { AboutScene } from "@/components/stage/Scenes";
+import Medal from "@/components/ui/Medal";
+import Paragraphs from "@/components/ui/Paragraphs";
+import Framed from "@/components/wall/Framed";
+import { getGlobal, objectList, type Award, type StackEntry } from "@/lib/content";
+import { breadcrumbSchema, profileSchema } from "@/lib/jsonld";
+import { person } from "@/lib/person";
 import { metadataForScope } from "@/lib/seo";
+import { hung, PLACE_HOOKS } from "@/lib/wall";
 
 const SCOPE = "about";
 
-interface Pillar {
-  title: string;
-  body: string;
-}
-
-interface TimelineEntry {
+interface Entry {
   period: string;
   title: string;
   org: string;
   body: string;
+  /** Id of a painting from the wall to hang beside the entry. */
+  painting?: string;
+}
+
+interface Aside {
+  title: string;
+  body: string;
+  link?: { label: string; href: string };
 }
 
 export function generateMetadata(): Promise<Metadata> {
@@ -37,29 +36,23 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [copy, global] = await Promise.all([
-    getCopy({ scope: SCOPE }),
-    getGlobal(),
-  ]);
+  const [copy, global, schema] = await Promise.all([getCopy({ scope: SCOPE }), getGlobal(), person()]);
 
-  const portrait = image(copy, "portrait");
-  const pillars = objectList<Pillar>(copy, "pillars.items");
-  const experience = objectList<TimelineEntry>(copy, "experience.items");
-  const education = objectList<TimelineEntry>(copy, "education.items");
+  const pillars = objectList<{ title: string; body: string }>(copy, "pillars.items");
+  const experience = objectList<Entry>(copy, "experience.items");
+  const education = objectList<Entry>(copy, "education.items");
   const awards = objectList<Award>(copy, "awards.items");
-  const stack = objectList<StackEntry>(global, "stack");
-  const socials = objectList<SocialLink>(global, "socials");
+  const asides = objectList<Aside>(copy, "asides.items");
+
+  const tools = new Map<string, string[]>();
+  for (const { group, name } of objectList<StackEntry>(global, "stack")) {
+    tools.set(group, [...(tools.get(group) ?? []), name]);
+  }
 
   return (
     <>
-      <JsonLd
-        schema={personSchema({
-          role: global.get("role"),
-          description: copy.get("hero.intro"),
-          socials: socials.map((social) => social.href),
-          location: global.get("location"),
-        })}
-      />
+      <AboutScene />
+      <JsonLd schema={profileSchema(schema)} />
       <JsonLd
         schema={breadcrumbSchema([
           { name: "Home", path: "/" },
@@ -67,126 +60,164 @@ export default async function AboutPage() {
         ])}
       />
 
-      <section className="container-page py-20 md:py-28">
-        <div className="grid gap-12 md:grid-cols-[1fr_auto] md:items-start md:gap-16">
-          <Reveal className="flex flex-col gap-6">
-            <Eyebrow>{copy.get("hero.eyebrow")}</Eyebrow>
-            <h1 className="max-w-2xl text-(length:--text-h1)">
-              {copy.get("hero.headline")}
-            </h1>
-            <p className="max-w-2xl text-lg leading-relaxed text-ink-muted">
-              {copy.get("hero.intro")}
-            </p>
-          </Reveal>
-
-          {portrait ? (
-            <Reveal delay={0.15} className="order-first md:order-0">
-              <Image
-                src={portrait.src}
-                alt={portrait.alt ?? ""}
-                width={portrait.width ?? 320}
-                height={portrait.height ?? 320}
-                priority
-                className="h-auto w-40 rounded-xl border border-line md:w-56"
-              />
-            </Reveal>
-          ) : null}
-        </div>
+      <section id="opening" className="beside after-bust" data-side="right">
+        <Reveal delay={250}>
+          <h1>{copy.get("hero.headline")}</h1>
+          <div className="initial mt-7">
+            <p>{copy.get("hero.intro")}</p>
+          </div>
+        </Reveal>
       </section>
 
-      <Section>
-        <SectionHeader heading={copy.get("bio.heading")} />
-        <Reveal className="prose-ink max-w-2xl">
-          <Paragraphs text={copy.get("bio.body")} />
-        </Reveal>
-      </Section>
-
-      <Section>
-        <SectionHeader heading={copy.get("pillars.heading")} />
-        <Reveal stagger className="grid gap-4 md:grid-cols-3">
-          {pillars.map((pillar) => (
-            <div
-              key={pillar.title}
-              className="flex flex-col gap-3 rounded-xl border border-line bg-surface-raised p-6"
-            >
-              <h3 className="text-base font-medium text-ink">{pillar.title}</h3>
-              <p className="text-sm leading-relaxed text-ink-muted">
-                {pillar.body}
-              </p>
-            </div>
-          ))}
-        </Reveal>
-      </Section>
-
-      {experience.length ? (
-        <Section>
-          <SectionHeader heading={copy.get("experience.heading")} />
-          <Timeline entries={experience} />
-        </Section>
-      ) : null}
-
-      {awards.length ? (
-        <Section>
-          <SectionHeader
-            heading={copy.get("awards.heading")}
-            body={copy.get("awards.body")}
-          />
-          <AwardList awards={awards} />
-        </Section>
-      ) : null}
-
-      {education.length ? (
-        <Section>
-          <SectionHeader heading={copy.get("education.heading")} />
-          <Timeline entries={education} />
-        </Section>
-      ) : null}
-
-      <Section>
-        <SectionHeader
-          heading={copy.get("stack.heading")}
-          body={copy.get("stack.body")}
-        />
-        <StackGrid stack={stack} />
-      </Section>
-
-    </>
-  );
-}
-
-function Timeline({ entries }: { entries: TimelineEntry[] }) {
-  return (
-    <Reveal stagger className="flex flex-col">
-      {entries.map((entry, index) => (
-        <div
-          key={`${entry.period}-${index}`}
-          className="grid gap-2 border-b border-line py-8 first:pt-0 last:border-0 md:grid-cols-[12rem_1fr] md:gap-8"
-        >
-          <p className="font-mono text-xs text-ink-faint">{entry.period}</p>
-          <div className="flex flex-col gap-1.5">
-            <h3 className="text-base font-medium text-ink">{entry.title}</h3>
-            <p className="text-sm text-ink-muted">{entry.org}</p>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-muted">
-              {entry.body}
-            </p>
+      <section id="method" className="beside md:min-h-[130vh]" data-side="left">
+        <Reveal>
+          <h2 className="mb-7">{copy.get("bio.heading")}</h2>
+          <div className="initial space-y-5">
+            <Paragraphs text={copy.get("bio.body")} />
           </div>
-        </div>
-      ))}
-    </Reveal>
+        </Reveal>
+      </section>
+
+      <div id="record">
+        <section className="folio" data-set="left">
+          <Reveal>
+            <h2>{copy.get("pillars.heading")}</h2>
+          </Reveal>
+          <div className="runin space-y-7">
+            {pillars.map((pillar) => (
+              <Reveal key={pillar.title}>
+                <div data-block>
+                <h3>{pillar.title}.</h3>
+                <p>{pillar.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="folio" data-set="right">
+          <Reveal>
+            <h2>{copy.get("education.heading")}</h2>
+          </Reveal>
+          <div className="space-y-9">
+            {education.map((entry) => (
+              <Reveal key={entry.period + entry.org}>
+                <h3>{entry.title}</h3>
+                <p className="note mt-1">
+                  {entry.org}, {entry.period}
+                </p>
+                {entry.body ? <p className="mt-3">{entry.body}</p> : null}
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="folio" data-set="middle">
+          <Reveal>
+            <h2 className="text-center">{copy.get("experience.heading")}</h2>
+          </Reveal>
+          <div className="journey">
+            {experience.map((entry, i) => (
+              <Stop key={entry.period + entry.org} entry={entry} flip={i % 2 === 1} />
+            ))}
+          </div>
+        </section>
+
+        <section className="folio" data-set="middle">
+          <Reveal>
+            <h2 className="text-center">{copy.get("awards.heading")}</h2>
+          </Reveal>
+          <Reveal className="honours">
+            <ul className="programme">
+              {awards.map((award) => (
+                <li key={award.date + award.title}>
+                  <Medal place={award.place} />
+                  <div>
+                    <p className="place">{PLACES[award.place] ?? award.place}</p>
+                    <h3>{award.title}</h3>
+                  <p className="note">
+                    {award.date}, {award.org}
+                  </p>
+                  {award.note ? <p className="mt-1">{award.note}</p> : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </section>
+
+        <section className="folio" data-set="right">
+          <Reveal>
+            <h2>{copy.get("asides.heading")}</h2>
+          </Reveal>
+          <div className="space-y-9">
+            {asides.map((aside) => (
+              <Reveal key={aside.title}>
+                <h3>{aside.title}</h3>
+                <p className="mt-2">
+                  {aside.body}{" "}
+                  {aside.link ? (
+                    <Link href={aside.link.href} className="pen">
+                      {aside.link.label}
+                    </Link>
+                  ) : null}
+                </p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="folio" data-set="left">
+          <Reveal>
+            <h2>{copy.get("stack.heading")}</h2>
+          </Reveal>
+          <Reveal className="runin space-y-3">
+            {[...tools].map(([group, names]) => (
+              <div key={group} data-block>
+                <h3>{group}.</h3>
+                <p>{names.join(", ")}</p>
+              </div>
+            ))}
+          </Reveal>
+        </section>
+      </div>
+
+      <section id="farewell" className="beside" data-side="right">
+        <Reveal>
+          <h2>{copy.get("farewell.heading")}</h2>
+          <p className="mt-5">{copy.get("farewell.body")}</p>
+          <p className="mt-7 flex flex-wrap gap-x-8 gap-y-3">
+            <Link href="/contact" className="pen">
+              {copy.get("farewell.card")}
+            </Link>
+            <Link href="/projects" className="pen">
+              {copy.get("farewell.wall")}
+            </Link>
+          </p>
+        </Reveal>
+      </section>
+    </>
   );
 }
 
-/** YAML folded scalars separate paragraphs with a blank line. */
-function Paragraphs({ text }: { text: string }) {
+const PLACES: Record<string, string> = { "1st": "First place", "2nd": "Second place", "3rd": "Third place" };
+
+function Stop({ entry, flip }: { entry: Entry; flip: boolean }) {
+  const hook = entry.painting ? PLACE_HOOKS[entry.painting] : undefined;
   return (
-    <>
-      {text
-        .split(/\n{2,}/)
-        .map((paragraph) => paragraph.trim())
-        .filter(Boolean)
-        .map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
-    </>
+    <div className="stop" data-painted={Boolean(hook)} data-flip={Boolean(hook) && flip}>
+      {hook ? (
+        <Link href={`/projects#${entry.painting}`} className="lifts w-44 sm:w-full" aria-label={`${entry.org}, in the gallery`}>
+          <Framed piece={hung(hook)} alt={`Painting for ${entry.org}`} />
+        </Link>
+      ) : null}
+      <Reveal>
+        <h3>{entry.title}</h3>
+        <p className="note mt-1">
+          {entry.org}, {entry.period}
+        </p>
+        <p className="mt-3">{entry.body}</p>
+      </Reveal>
+    </div>
   );
 }

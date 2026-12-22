@@ -20,6 +20,13 @@ const cpus = Number(process.env.NEXT_BUILD_CPUS) || 1;
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Paintings and music keep their names when they change, so a week, not forever.
+  headers: async () => [
+    {
+      source: '/:dir(art|music)/:file*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+    },
+  ],
   experimental: {
     cpus,
     // Pages in flight per worker. The default of 8 means eight concurrent

@@ -19,7 +19,6 @@ export function generateMetadata(): Promise<Metadata> {
 /** Sections that are prose plus an optional named processor. */
 const PROCESSOR_SECTIONS = [
   "hosting",
-  "contactForm",
   "analytics",
   "editor",
 ] as const;
@@ -52,7 +51,7 @@ export default async function PrivacyPage() {
           <LegalSection key={key} heading={copy.get(`${key}.heading`)}>
             <Paragraphs text={copy.get(`${key}.body`)} />
             {copy.has(`${key}.processor`) ? (
-              <p className="text-sm text-ink-faint">
+              <p className="note">
                 Processor: {copy.get(`${key}.processor`)}
               </p>
             ) : null}

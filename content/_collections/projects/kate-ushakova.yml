@@ -1,0 +1,16 @@
+title: "Kate Ushakova"
+summary: >-
+  Created a website for a Vienna-based photographer, with my custom CMS copy-ink and Next.js frontend. 
+  The site is fully self-hosted and the client can publish without a developer in the loop.
+category: "Web Platforms"
+year: "2026"
+role: "Developer"
+context: "Freelance Work"
+liveUrl: "https://kate.deploy.richard-senger.com"
+
+tags:
+  - "Next.js"
+  - "CMS"
+  - "copy-ink"
+  - "Docker"
+  - "Client Work"

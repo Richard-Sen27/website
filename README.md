@@ -131,11 +131,11 @@ derived from it, so it has to match the callback URL on the GitHub App.
 
 ```bash
 docker build -t website .
-docker run -p 3000:3000 -e RESEND_API_KEY=... website
+docker run -p 3000:3000 website
 ```
 
-`RESEND_API_KEY` is the only required environment variable. Without it the
-contact form returns a 500 and everything else works. See `.env.example`.
+No environment variable is required to serve the site. See `.env.example` for
+the optional ones.
 
 CI (`.github/workflows/ci.yml`) runs the colour lint, the token mirror
 staleness check, `copy-ink check`, lint, typecheck and build on every pull

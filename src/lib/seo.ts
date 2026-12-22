@@ -3,7 +3,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { getMetadata } from "copy-ink/server";
 
-import { absoluteUrl, site } from "./site";
+import { absoluteUrl, OG_SIZE, site } from "./site";
 
 /**
  * Builds a page's Metadata from its `meta:` block.
@@ -33,8 +33,9 @@ export async function metadataForScope(
       url,
       title: meta.openGraph?.title ?? title,
       description: meta.openGraph?.description ?? description,
-      // `images` is deliberately absent: Next fills it from the segment's
-      // opengraph-image file convention. Setting it here would override that.
+      // Next only fills this in for the segment the opengraph-image file is in,
+      // which is the home page. Every other page has to point at it.
+      ...(path === "/" ? {} : { images: [{ url: absoluteUrl("/opengraph-image"), ...OG_SIZE }] }),
     },
     twitter: {
       card: "summary_large_image",
