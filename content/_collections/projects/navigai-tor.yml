@@ -6,7 +6,7 @@ summary: >-
 category: "AI & ML"
 year: "2024"
 role: "Engineer"
-context: "BWKI 2024 · Moonshot Challenge 2024"
+context: "BWKI 2024"
 featured: true
 liveUrl: "https://navigaitors.app"
 
@@ -33,5 +33,4 @@ approach: |
 
 outcome: |
   First place at the Austrian National AI Championship (BWKI 2024), plus the AI
-  for Green Award for the best solution to an environmental problem. It also
-  placed on the podium at the Moonshot Challenge 2024.
+  for Green Award for the best solution to an environmental problem.
