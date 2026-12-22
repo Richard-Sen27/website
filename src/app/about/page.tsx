@@ -28,7 +28,8 @@ interface Entry {
 interface Aside {
   title: string;
   body: string;
-  link?: { label: string; href: string };
+  linkLabel?: string;
+  linkHref?: string;
 }
 
 export function generateMetadata(): Promise<Metadata> {
@@ -156,9 +157,9 @@ export default async function AboutPage() {
                 <h3>{aside.title}</h3>
                 <p className="mt-2">
                   {aside.body}{" "}
-                  {aside.link ? (
-                    <Link href={aside.link.href} className="pen">
-                      {aside.link.label}
+                  {aside.linkLabel && aside.linkHref ? (
+                    <Link href={aside.linkHref} className="pen">
+                      {aside.linkLabel}
                     </Link>
                   ) : null}
                 </p>

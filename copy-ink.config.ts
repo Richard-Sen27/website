@@ -127,10 +127,11 @@ export default defineConfig({
           org: text("Held by"),
           note: text("Note", { multiline: true }),
         }),
-        // An entry's `link` is a pair, which a list cannot describe. It is kept as it is.
         "asides.items": list("A few more things", "Entry", {
           title: text("Title", { required: true }),
           body: text("Text", { multiline: true }),
+          linkLabel: text("Link text"),
+          linkHref: text("Link address"),
         }),
       },
     },

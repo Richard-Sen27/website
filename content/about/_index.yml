@@ -176,16 +176,14 @@ asides:
       body: >-
         I rebuilt the website of the Volkstanzverband Burgenland so its committee
         could publish without me. They then elected me webmaster.
-      link:
-        label: "How that went"
-        href: "/gallery/volkstanzverband-burgenland"
+      linkLabel: "How that went"
+      linkHref: "/gallery/volkstanzverband-burgenland"
     - title: "I wrote the tool this page is edited with"
       body: >-
         The words here live in a small content system of my own, copy-ink. It is
         open source, so you are welcome to it as well.
-      link:
-        label: "About copy-ink"
-        href: "/gallery/copy-ink"
+      linkLabel: "About copy-ink"
+      linkHref: "/gallery/copy-ink"
     - title: "I check the books"
       body: >-
         I am an auditor of the Austrian Excellence Society and go through its
