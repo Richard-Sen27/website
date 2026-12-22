@@ -40,9 +40,16 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
   const place = open?.kind === "place" ? open : null;
 
   /** What the animation loop needs to know about React's side of things. */
-  const live = useRef({ open, listed });
+  /** The list goes as soon as a picture opens. `listed` itself follows once it has faded. */
+  const listing = listed && !open;
+  const live = useRef({ open, listed: listing });
   useEffect(() => {
-    live.current = { open, listed };
+    live.current = { open, listed: listing };
+  }, [open, listing]);
+  useEffect(() => {
+    if (!open || !listed) return;
+    const timer = setTimeout(() => setListed(false), 700);
+    return () => clearTimeout(timer);
   }, [open, listed]);
 
   const openPlace = useCallback((id: string | null) => {
@@ -76,6 +83,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
     let zoom = 1;
     let scrolled = 0;
     let first = true;
+    let wasListed = false;
 
     const go = (piece: Piece) => {
       cam.tx = piece.x;
@@ -102,11 +110,18 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
             openT = 1;
             cam.x = open.x;
             cam.y = open.y;
+          } else if (wasListed) {
+            // Chosen from the list, which still covers the wall: no journey
+            // past the others, it comes forward out of the dark.
+            openT = 0.42;
+            cam.x = open.x;
+            cam.y = open.y;
           }
         }
         was = open;
       }
       first = false;
+      wasListed = live.current.listed;
 
       if (!cam.held && !open) {
         cam.tx += cam.vx * dt;
@@ -131,9 +146,12 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       const E = openT < 0.5 ? 4 * openT ** 3 : 1 - (2 - 2 * openT) ** 3 / 2;
       // On phones the picture scrolls away with its account.
       scrolled = open ? (small ? window.scrollY : 0) : scrolled;
+      // Where .casefile begins, which the frame must not reach.
+      const textLeft = W - Math.max(W * 0.095, 136) - Math.min(W * 0.42, 528);
+      const middle = Math.min(W * 0.29, (W * 0.04 + textLeft - 24) / 2);
       const spot = small
         ? { x: 0, y: -H * 0.25 - scrolled, h: H * 0.3, w: W * 0.8 }
-        : { x: -W * 0.21, y: H * 0.01, h: H * 0.7, w: W * 0.42 };
+        : { x: middle - W / 2, y: H * 0.01, h: H * 0.7, w: Math.min(W * 0.42, 1.84 * (textLeft - 24 - middle)) };
 
       const reach = Math.hypot(W, H) * 0.525;
       const grow = small ? 1.05 : 1.1;
@@ -296,19 +314,18 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (listed) setListed(false);
+      if (listing) setListed(false);
       else if (place) openPlace(null);
       else back.current?.click();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [listed, place, openPlace]);
+  }, [listing, place, openPlace]);
 
   const label = pieces[nearest];
   const follow = (piece: Piece) => (event: React.MouseEvent) => {
     if (piece.kind !== "place" || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
-    setListed(false);
     openPlace(piece.id);
   };
 
@@ -341,18 +358,18 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
           {open || listed ? "" : `${label.title}. ${label.meta}`}
         </p>
         <div className="plate" aria-hidden>
-          <div style={{ opacity: listed ? 0 : 1 }}>
+          <div style={{ opacity: listed || open ? 0 : 1 }}>
             <strong>{label.title}</strong>
             <Divider />
             <span className="note">{label.meta}</span>
           </div>
         </div>
 
-        <div data-ui className="walllist" hidden={!listed}>
+        <div data-ui className="walllist" data-shown={listing}>
           {pieces
             .filter((piece) => piece.kind !== "door")
             .map((piece) => (
-              <Link key={piece.id} href={piece.href} onClick={piece.kind === "place" ? follow(piece) : () => setListed(false)}>
+              <Link key={piece.id} href={piece.href} onClick={follow(piece)}>
                 <span className="leader">
                   <strong>{piece.title}</strong> <i aria-hidden />
                   <span className="note">{piece.meta}</span>

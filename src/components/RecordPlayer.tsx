@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 export interface Track {
@@ -28,18 +29,23 @@ export default function RecordPlayer({ tracks }: { tracks: Track[] }) {
   const [tucked, setTucked] = useState(false);
   const [beside, setBeside] = useState(false);
   const track = tracks[side];
+  const pathname = usePathname();
 
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
+    // On phones it would lie on the text, so it steps aside in between.
+    const check = () => {
       const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return;
-      setTucked(y > last && y > 80);
-      last = y;
+      const atEnd = y + window.innerHeight > document.documentElement.scrollHeight - 60;
+      setTucked(!atEnd && !(pathname === "/" && y < 80));
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const observer = new ResizeObserver(check);
+    observer.observe(document.body);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", check);
+    };
+  }, [pathname]);
 
   // The sleeve shows itself for a moment whenever something changes.
   useEffect(() => {

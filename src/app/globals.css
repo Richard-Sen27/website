@@ -18,6 +18,13 @@
   --ease-stage: cubic-bezier(0.33, 0, 0.2, 1);
 }
 
+/* Where he fades out on phones. Registered, so that it can move. */
+@property --waist {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 130%;
+}
+
 @layer base {
   *,
   *::before,
@@ -612,7 +619,14 @@
 
   @media (max-width: 480px) {
     .cardfit {
-      zoom: calc((100vw - 2.5rem) / 420px);
+      zoom: 0.78;
+    }
+
+    /* Dividing lengths is too new for some phones, which keep the size above. */
+    @supports (zoom: calc(1px / 1px)) {
+      .cardfit {
+        zoom: calc((100vw - 2 * var(--gutter)) / 420px);
+      }
     }
   }
 
@@ -878,8 +892,20 @@
     touch-action: auto;
     cursor: auto;
     padding: 7.5rem clamp(1.25rem, 14vw, 16rem) 10rem;
-    background: var(--dark-strong);
-    animation: appear 0.5s both;
+    background: var(--dark-solid);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.9s var(--ease-stage),
+      visibility 0s 0.9s;
+  }
+
+  .walllist[data-shown="true"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.6s var(--ease-stage);
   }
 
   .walllist > * {
@@ -889,7 +915,18 @@
 
   .walllist a {
     padding: 0.7rem 0;
-    transition: color 0.3s;
+    opacity: 0;
+    transition:
+      color 0.3s,
+      opacity 0.3s;
+  }
+
+  /* The words come after the dark, and leave before it. */
+  .walllist[data-shown="true"] a {
+    opacity: 1;
+    transition:
+      color 0.3s,
+      opacity 0.5s 0.2s;
   }
 
   .walllist a:hover {
@@ -921,6 +958,7 @@
     flex-direction: column;
     align-items: flex-start;
     font-size: 1rem;
+    animation: appear 0.9s 0.7s var(--ease-stage) backwards;
   }
 
   /* ---- Footer ---------------------------------------------------------- */
@@ -1369,14 +1407,18 @@
       width: 100%;
     }
 
-    /* He has the screen to himself, then scrolls away with the page. */
-    .beside.after-host {
-      padding-top: 102vh;
+    .glimpse {
+      min-height: 0;
+      padding-block: 10vh 4vh;
+      gap: 3rem;
     }
 
-    .glimpse {
-      min-height: 100vh;
-      gap: 3rem;
+    .cardscene {
+      height: 200vh;
+    }
+
+    .folio {
+      padding-block: 2.6rem;
     }
 
     .trio > :nth-child(n + 3) {
@@ -1396,11 +1438,17 @@
       mask: linear-gradient(var(--mask-keep) 56%, var(--mask-drop) 74%);
     }
 
-    #host[data-cut="waist"] .fig {
-      -webkit-mask: linear-gradient(var(--mask-keep) 44%, var(--mask-drop) 58%);
-      mask: linear-gradient(var(--mask-keep) 44%, var(--mask-drop) 58%);
+    #host .fig {
+      -webkit-mask: linear-gradient(var(--mask-keep) var(--waist), var(--mask-drop) calc(var(--waist) + 14%));
+      mask: linear-gradient(var(--mask-keep) var(--waist), var(--mask-drop) calc(var(--waist) + 14%));
+      transition: --waist 0.6s var(--ease-stage);
     }
 
+    #host[data-cut="waist"] .fig {
+      --waist: 44%;
+    }
+
+    .beside.after-host,
     .beside.after-bust {
       padding-top: 58vh;
     }
@@ -1417,7 +1465,6 @@
     .cardactions {
       bottom: 7vh;
       gap: 1.6rem;
-      padding-right: 3.5rem;
     }
 
     .walllist .leader,
@@ -1456,15 +1503,18 @@
     }
 
     .sitefoot {
-      padding-inline: var(--gutter) 5.5rem;
+      padding-inline: var(--gutter) 5.2rem;
       justify-content: flex-start;
+      font-size: 1rem;
     }
 
     .sitefoot ul {
       justify-content: flex-start;
+      column-gap: 0.8rem;
     }
 
-    /* Out of the way while reading, back as soon as one scrolls up. */
+    /* Only where no text runs under it: at the start, at the end of a page, and
+     * while it plays. */
     .player {
       transition: translate 0.5s var(--ease-stage);
     }

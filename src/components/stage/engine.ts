@@ -55,19 +55,53 @@ export const wing = (x: number, reach = 0.1) => (x < -reach ? -1 : x > 1 + reach
 /**
  * He takes the shorter way: out by the edge he is closer to, and in by the edge
  * closer to where he will stand. Off stage nobody sees him change sides.
+ * He never slides level either. On a new page he leaves upwards, comes in from
+ * below, and dips on his way from one place to another. During a scroll the
+ * scene itself sees to that, see `rise`.
  * Returns where he is now and where he should head.
  */
-export function shortcut(spot: Spot, target: Spot, W: number, H: number): [Spot, Spot] {
+export function shortcut(spot: Spot, target: Spot, W: number, H: number, fresh: boolean): [Spot, Spot] {
   const away = wing(target[0]);
   if (away) {
+    // Scrolled off at the top with the page: he stays gone, by the shortest way.
+    if (spot[1] <= 0) return [target, target];
+    if (spot[1] < HIGH && !wing(spot[0])) return [spot, [spot[0], -0.15, spot[2]]];
     const nearer = spot[0] > 0.5 ? 1 : -1;
-    return [spot, away === nearer ? target : [1 - target[0], target[1], target[2]]];
+    return [spot, [away === nearer ? target[0] : 1 - target[0], target[1] - (fresh ? RISE : 0), target[2]]];
   }
   // Half his width with the cane, so "gone" means no part of him is showing.
   const gone = wing(spot[0], ((spot[2] * H) / 1536) * (340 / W));
+  // And back the same way, down from the top.
+  if (gone && target[1] < HIGH) return [[target[0], Math.min(0, target[1]), target[2]], target];
   const side = Math.sign(target[0] - 0.5);
-  if (gone && side && side !== gone) return [[1 - spot[0], target[1], target[2]], target];
-  return [spot, target];
+  let from = spot;
+  if (gone && side && side !== gone) from = [1 - spot[0], target[1], target[2]];
+  if (!fresh) return [from, target];
+  if (gone) from = [from[0], target[1] + RISE / 3, target[2]];
+  const far = Math.min(0.6, Math.abs(target[0] - from[0]));
+  return [from, [target[0], target[1] + far * 0.9, target[2]]];
+}
+
+/** How far he moves up or down on his way off or onto the stage. */
+const RISE = 0.3;
+/** With his feet above this he is being carried off by the page. */
+const HIGH = 0.6;
+
+/**
+ * Height to add to his path between two beats, `u` of the way along. Scrolling
+ * down carries him up: out at the top of a slope, in from the foot of one, and
+ * between two places he dips early and rises into place. Scrolling up is the
+ * reverse, down into place from above. `down` is 1 for down, 0 for up, and
+ * passes smoothly from one to the other when the visitor turns around.
+ */
+export function rise(from: Spot, to: Spot, u: number, down: number): number {
+  const a = wing(from[0]);
+  const b = wing(to[0]);
+  if (a && b) return u < 0.5 ? -RISE : RISE;
+  if (b) return -RISE * u;
+  if (a) return RISE * (1 - u);
+  const reach = Math.abs(to[0] - from[0]) * 0.27 * 6.75 * u * (1 - u);
+  return reach * mix(-u, 1 - u, down);
 }
 
 /** Where he waits when a page has not said otherwise: out of the picture. */

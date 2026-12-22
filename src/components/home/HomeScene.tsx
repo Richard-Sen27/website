@@ -8,7 +8,7 @@ import { useScrollScene, type Beat } from "@/components/stage/useScrollScene";
 
 const BEATS: Beat[] = [
   { at: "#hello", align: "top", light: [0.5, 0.42, 0.74, 1], spot: [0.5, 0.955, 1], small: { light: [0.5, 0.5, 0.55, 1], spot: [0.5, 0.795, 0.56] } },
-  { at: "#about", align: "center", light: [0.27, 0.4, 0.8, 1], spot: [0.24, 1.17, 1.3], small: { align: "top", rides: true, light: [0.5, 0.35, 0.6, 1], spot: [0.5, 0.97, 1.02] } },
+  { at: "#about", align: "center", light: [0.27, 0.4, 0.8, 1], spot: [0.24, 1.17, 1.3], small: { align: "top", rides: true, cut: "waist", light: [0.5, 0.35, 0.6, 1], spot: [0.5, 0.97, 1.02] } },
   { at: "#glimpse", align: "center", light: [0.42, 0.55, 1, 0.85], spot: [0.87, 0.955, 0.92], small: { cut: "foot", light: [0.45, 0.55, 0.75, 0.7], spot: [1.7, 0.97, 1.02] } },
   { at: "#card", align: "top", light: [0.4, 0.45, 0.9, 0.95], spot: [0.27, 0.985, 1.06], small: { cut: "foot", light: [0.5, 0.35, 0.6, 1], spot: [0.5, 1.12, 1.12] } },
   { at: "#card", align: "end", light: [0.44, 0.45, 0.92, 0.95], spot: [0.27, 0.985, 1.06], small: { cut: "foot", light: [0.5, 0.4, 0.6, 0.95], spot: [0.5, 1.12, 1.12] } },
@@ -26,9 +26,13 @@ export default function CardScene({
   const note = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
   const eased = useRef(0);
+  const lead = useRef<HTMLElement>(null);
   const [turned, setTurned] = useState(false);
 
   useScrollScene(BEATS, (y, marks, { W, H, small, k }) => {
+    // On phones the opening line would be carried across his coat.
+    lead.current ??= document.querySelector<HTMLElement>("#hello .lead");
+    if (lead.current) lead.current.style.opacity = small ? String(1 - smooth(0.06, 0.26, y / H)) : "";
     const card = flight.current;
     if (!card || !note.current || !actions.current) return;
     const progress = Math.min(1, Math.max(0, (y - marks[3]) / Math.max(1, marks[4] - marks[3])));

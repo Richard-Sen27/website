@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { clamp, isSmall, mix, smooth, stage, wing, type Cut, type Frame, type Light, type Spot } from "./engine";
+import { clamp, isSmall, mix, rise, smooth, stage, wing, type Cut, type Frame, type Light, type Spot } from "./engine";
 
 export interface Beat {
   /** Selector of the section this beat belongs to. */
@@ -52,9 +52,15 @@ export function useScrollScene(
     window.addEventListener("resize", measure);
 
     const last = beats.length - 1;
+    let before = window.scrollY;
+    let heading = 1;
+    let down = 1;
     const release = stage.set((frame) => {
       const y = window.scrollY;
       const { small, H } = frame;
+      if (Math.abs(y - before) > 0.5) heading = y > before ? 1 : 0;
+      before = y;
+      down = mix(down, heading, frame.k(0.08));
       const lightOf = (i: number) => (small && beats[i].small?.light) || beats[i].light;
       const spotOf = (i: number) => (small && beats[i].small?.spot) || beats[i].spot;
 
@@ -78,11 +84,16 @@ export function useScrollScene(
         const from = spotOf(i);
         const to = spotOf(j);
         // From one wing to the other he does not cross the stage.
-        const hop = wing(from[0]) * wing(to[0]) < 0;
-        const u = hop ? Math.round(clamp(progress)) : smooth(0.12, 0.88, progress);
+        // On phones he waits until what stood there has scrolled away.
+        const hop = wing(from[0]) && wing(to[0]);
+        const u = hop ? Math.round(clamp(progress)) : small && wing(from[0]) ? smooth(0.55, 1, progress) : smooth(0.12, 0.88, progress);
         spot = from.map((v, n) => mix(v, to[n], u)) as Spot;
+        spot[1] += rise(from, to, u, down);
       }
-      return { light, spot, lift: Math.max(0, y - marks[last]), cut: small ? beats[i].small?.cut : undefined };
+      // He fades at the waist before the text gets there, not when it has.
+      const ahead = beats[j].small?.cut;
+      const cut = !small ? undefined : ahead === "waist" && progress > 0.35 ? ahead : beats[i].small?.cut;
+      return { light, spot, lift: Math.max(0, y - marks[last]), cut };
     });
 
     return () => {

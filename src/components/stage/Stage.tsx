@@ -16,6 +16,7 @@ import {
   type Frame,
   type Light,
   type Spot,
+  wing,
 } from "./engine";
 
 /** What he wears: public/art/me-*.webp and the shadow that goes with it. */
@@ -127,6 +128,7 @@ export default function Stage() {
     let light: Light | null = null;
     let spot: Spot | null = null;
     let intensity = 0;
+    let floor = 1;
     let last = performance.now();
     let raf = 0;
     const tick = (now: number) => {
@@ -148,11 +150,14 @@ export default function Stage() {
       const gs = frame.k(mix(0.05, 0.13, settle));
       light = light ? (light.map((v, i) => mix(v, look.light[i], gl0)) as Light) : look.light;
       if (look.spot) {
-        const [from, to]: [Spot, Spot] = spot ? shortcut(spot, look.spot, W, H) : [look.spot, look.spot];
+        const [from, to]: [Spot, Spot] = spot ? shortcut(spot, look.spot, W, H, now - stage.changedAt < 1500) : [look.spot, look.spot];
         spot = from.map((v, i) => mix(v, to[i], gs)) as Spot;
         const z = (spot[2] * H) / 1536;
         fig.style.transform = `translate3d(${spot[0] * W - 500 * z}px,${spot[1] * H - 1480 * z - (look.lift ?? 0)}px,0) scale(${z})`;
       } else spot = null;
+      // The floor goes with him, and back to its place once he has left.
+      const gone = !spot || wing(spot[0], 0.3);
+      floor = mix(floor, spot && !gone ? spot[1] : 0.985, frame.k(gone ? 0.04 : 0.3));
       const side = !spot || spot[0] < -0.1 || spot[0] > 1.1 ? "" : spot[0] < 0.5 ? "left" : "right";
       if (root.dataset.host !== side) root.dataset.host = side;
       if (host.current) host.current.dataset.cut = look.cut ?? "";
@@ -162,7 +167,7 @@ export default function Stage() {
         const pan = look.pan ?? [0, 0];
         gl.uniform1f(at.I, intensity * light[3]);
         gl.uniform1f(at.time, calm ? 0 : (now / 1000) % 3600);
-        gl.uniform1f(at.floorY, spot ? spot[1] * H - spot[2] * H * 0.06 - (look.lift ?? 0) : 1e5);
+        gl.uniform1f(at.floorY, spot ? floor * H - spot[2] * H * 0.06 - (look.lift ?? 0) : 1e5);
         gl.uniform2f(at.pan, pan[0], pan[1]);
         gl.uniform3f(at.light, light[0] * W, light[1] * H, light[2] * Math.max(H, W * 0.55));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
