@@ -14,7 +14,13 @@ export type Light = [x: number, y: number, radius: number, brightness: number];
 
 export interface Frame {
   W: number;
+  /** Height of the window with the browser's bars showing. It stays the same when
+   * they slide away, so that nothing on the stage moves because of them. */
   H: number;
+  /** How far the page is scrolled, never beyond its ends. */
+  y: number;
+  /** How far it is pulled beyond its end, while it bounces. */
+  over: number;
   /** Frames since the last tick, 1 at 60 fps. */
   dt: number;
   small: boolean;
@@ -27,8 +33,6 @@ export interface Look {
   light: Light;
   /** Null leaves the host where he is, for the wall, where he is hidden. */
   spot: Spot | null;
-  /** Pixels the host is carried up by, once the page has scrolled past him. */
-  lift?: number;
   /** Which way the wall passes while he is away and one scrolls down: right (1) or left (-1). */
   drift?: 1 | -1;
   /** Offset of the ground, so it moves along with the wall. */
@@ -37,6 +41,9 @@ export interface Look {
   zoom?: number;
   /** On phones, fades him out at the feet or the waist so text can follow. */
   cut?: Cut;
+  /** 1 where his feet are not seen: the floor then stays out of the picture and
+   * the wall stands still behind him. By default wherever he is cut. */
+  sunk?: number;
 }
 
 export type Cut = "foot" | "waist";
@@ -50,6 +57,8 @@ export const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 export const isSmall = () => window.innerWidth <= 760;
+/** The window's height with the browser's bars showing, see `Frame.H`. */
+export const stageHeight = () => stage.height || window.innerHeight;
 export const isCalm = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -118,6 +127,8 @@ export const stage = {
   changedAt: -1e9,
   /** 0 takes the light down, for the moment between a page and the wall. */
   dim: 1,
+  /** Measured by Stage. */
+  height: 0,
   /** Where the lamp is right now, in pixels, for anything that wants to catch it. */
   lamp: [0, 0] as [number, number],
   set(scene: Scene): () => void {

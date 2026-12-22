@@ -23,13 +23,16 @@ import {
 
 /** How far the lamp leans towards the pointer, as a share of the way there. */
 const LEAN = 0.16;
-/** Where the floor goes while nobody stands on it: below the window, for reading. */
+/** Where the floor goes while nobody stands on it: below the canvas, for reading. */
 const NO_FLOOR = 1.14;
+/** Share of the wall's sideways way that it covers per frame. Fingers are not even. */
+const GLIDE = 0.2;
 
 export default function Stage() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const figure = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
+  const gauge = useRef<HTMLDivElement>(null);
   const outfit = useOutfit();
 
   usePassage();
@@ -37,7 +40,8 @@ export default function Stage() {
   useEffect(() => {
     const cv = canvas.current;
     const fig = figure.current;
-    if (!cv || !fig) return;
+    const small = gauge.current;
+    if (!cv || !fig || !small) return;
 
     const calm = isCalm();
     const root = document.documentElement;
@@ -73,25 +77,41 @@ export default function Stage() {
 
     let W = 0;
     let H = 0;
+    /** Height of the canvas, which also reaches behind the browser's bars. */
+    let V = 0;
+    /** Height of the whole page. */
+    let page = 0;
     /** Goes down when the graphics cannot keep up. */
     let quality = 1;
     let slow = 0;
     const size = () => {
       W = window.innerWidth;
-      H = window.innerHeight;
+      H = stage.height = small.clientHeight || window.innerHeight;
+      V = Math.max(H, cv.clientHeight);
       // Fine enough for the mouldings, and no finer than a laptop can draw.
       const ratio = window.devicePixelRatio || 1;
-      const d = Math.min(ratio, 1.4, Math.sqrt(3.2e6 / (W * H))) * quality;
+      const d = Math.min(ratio, 1.4, Math.sqrt(3.2e6 / (W * V))) * quality;
       cv.width = W * d;
-      cv.height = H * d;
+      cv.height = V * d;
       if (gl && program) {
         gl.viewport(0, 0, cv.width, cv.height);
         gl.uniform1f(at.dpr, d);
-        gl.uniform2f(at.res, W, H);
+        gl.uniform2f(at.res, W, V);
       }
     };
     size();
-    window.addEventListener("resize", size);
+    // Bars that come and go also resize the window. Drawing everything anew for
+    // them would make the room jump in the middle of a scroll.
+    const onResize = () => {
+      if (window.innerWidth !== W || small.clientHeight !== H || Math.max(H, cv.clientHeight) !== V) size();
+    };
+    window.addEventListener("resize", onResize);
+    const measure = () => {
+      page = document.documentElement.scrollHeight;
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
 
     /* -- the lamp leans towards the pointer, and frames towards it too -- */
     const hand = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -120,13 +140,20 @@ export default function Stage() {
     let room = 0.5;
     let unit = 1;
     let scroll = window.scrollY;
+    /** What the wall still has to move sideways. */
+    let owed = 0;
+    let sunk = 0;
     let last = performance.now();
     let raf = 0;
     const tick = (now: number) => {
       const dt = clamp((now - last) / 16.67, 0.2, 4);
+      const raw = window.scrollY;
+      const y = clamp(raw, 0, Math.max(0, page - window.innerHeight));
       last = now;
       // A second or so of missed frames, and the room is drawn a little softer.
-      slow = Math.max(0, slow + (dt > 1.5 ? 1 : -0.5));
+      // An even 30 a second is a phone saving power, which this would not change.
+      const saving = Math.abs(dt - 2) < 0.12;
+      slow = Math.max(0, slow + (dt > 1.5 && !saving ? 1 : -0.5));
       if (slow > 40 && quality > 0.5) {
         quality *= 0.75;
         slow = 0;
@@ -135,6 +162,8 @@ export default function Stage() {
       const frame: Frame = {
         W,
         H,
+        y,
+        over: raw - y,
         dt,
         calm,
         small: isSmall(),
@@ -152,11 +181,10 @@ export default function Stage() {
         const [from, to]: [Spot, Spot] = spot ? shortcut(spot, look.spot, W, H, now - stage.changedAt < 1500) : [look.spot, look.spot];
         spot = from.map((v, i) => mix(v, to[i], gs)) as Spot;
         const z = (spot[2] * H) / 1536;
-        fig.style.transform = `translate3d(${spot[0] * W - 500 * z}px,${spot[1] * H - 1480 * z - (look.lift ?? 0)}px,0) scale(${z})`;
+        fig.style.transform = `translate3d(${spot[0] * W - 500 * z}px,${spot[1] * H - 1480 * z}px,0) scale(${z})`;
       } else spot = null;
       // The room is fixed to him: when he moves on screen it is the camera that
       // travels. Once he is out of the picture, scrolling walks along the wall.
-      const y = window.scrollY;
       const gone = !spot || wing(spot[0], 0.3) || spot[1] < 0.72;
       if (spot) {
         if (stood === undefined) room = spot[0];
@@ -164,8 +192,13 @@ export default function Stage() {
         // A jump is him changing wings unseen. The wall stays where it is.
         const step = Math.abs(moved) < 0.25 ? moved : 0;
         room += step;
-        if (wing(spot[0], 0.12)) room += clamp((y - scroll) / H, -0.2, 0.2) * 0.22 * (look.drift ?? -1);
-        else {
+        if (wing(spot[0], 0.12)) {
+          owed += clamp((y - scroll) / H, -0.2, 0.2) * 0.22 * (look.drift ?? -1);
+          const paid = owed * frame.k(GLIDE);
+          owed -= paid;
+          room += paid;
+        } else {
+          owed = 0;
           const width = (0.8 * unit * H) / W;
           const off = room - spot[0];
           // The wall lines up behind him again as he walks, by going a little
@@ -176,7 +209,9 @@ export default function Stage() {
       }
       scroll = y;
       const leaving = spot ? smooth(0, 0.3, Math.max(-spot[0], spot[0] - 1)) : 1;
-      const ground = !spot || gone ? NO_FLOOR : mix(spot[1], NO_FLOOR, leaving);
+      const below = (NO_FLOOR * V) / H;
+      sunk = mix(sunk, look.sunk ?? (look.cut ? 1 : 0), frame.k(mix(0.045, 0.35, settle)));
+      const ground = !spot || gone ? below : mix(spot[1], below, Math.max(leaving, sunk));
       floor = mix(floor, ground, frame.k(gone ? 0.05 : 0.35));
       unit = mix(unit, spot ? spot[2] : 1, frame.k(0.4));
       const side = !spot || spot[0] < -0.1 || spot[0] > 1.1 ? "" : spot[0] < 0.5 ? "left" : "right";
@@ -197,7 +232,7 @@ export default function Stage() {
         gl.uniform1f(at.plain, pan ? 1 : 0);
         gl.uniform1f(at.unit, (pan ? 0.95 * (look.zoom ?? 1) * 800 : unit * H));
         if (pan) gl.uniform2f(at.org, W / 2 - pan[0], H / 2 - pan[1]);
-        else gl.uniform2f(at.org, room * W, (floor - unit * 0.085) * H - (look.lift ?? 0));
+        else gl.uniform2f(at.org, room * W, (floor - unit * 0.085) * H);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       raf = requestAnimationFrame(tick);
@@ -206,7 +241,8 @@ export default function Stage() {
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", size);
+      observer.disconnect();
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPoint);
     };
   }, []);
@@ -214,6 +250,7 @@ export default function Stage() {
   return (
     <>
       <canvas ref={canvas} id="stage" aria-hidden />
+      <div ref={gauge} className="gauge" aria-hidden />
       {/* The same man is in the framed portrait with a proper alt text. Here he
           is scenery, and announcing him on every page would only get in the way. */}
       <div ref={host} id="host" aria-hidden>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { clamp, isSmall, mix, rise, smooth, stage, wing, type Cut, type Frame, type Light, type Look, type Spot } from "./engine";
+import { clamp, isSmall, mix, rise, smooth, stage, stageHeight, wing, type Cut, type Frame, type Light, type Look, type Spot } from "./engine";
 
 /** From his feet to the top of his tallest hat, as a share of the picture. */
 const CROWN = 0.895;
@@ -42,7 +42,10 @@ export function useScrollScene(
     let places: (Spot | undefined)[] = [];
     const measure = () => {
       const small = isSmall();
-      const H = window.innerHeight;
+      const H = stageHeight();
+      const page = document.documentElement.scrollHeight;
+      /** As far as one can scroll once the browser's bars are out of the way. */
+      const end = page - Math.max(H, document.getElementById("stage")?.clientHeight ?? 0);
       let previous = -1;
       marks = beats.map((beat) => {
         const el = document.querySelector(beat.at);
@@ -51,7 +54,7 @@ export function useScrollScene(
         const align = (small && beat.small?.align) || beat.align;
         const top = box.top + window.scrollY;
         const mark = align === "top" ? top : align === "center" ? top + (box.height - H) / 2 : top + box.height - H;
-        return (previous = Math.max(previous + 1, mark));
+        return (previous = Math.max(previous + 1, Math.min(mark, end)));
       });
       marks[0] = 0;
       places = beats.map(({ small: phone }, i) => {
@@ -71,11 +74,12 @@ export function useScrollScene(
 
     const last = beats.length - 1;
     let before = window.scrollY;
+    /** Whether his feet are out of the picture at a beat. */
+    const hidden = (i: number) => (beats[i].small?.cut || wing((beats[i].small?.spot ?? beats[i].spot)[0]) ? 1 : 0);
     let heading = 1;
     let down = 1;
     const release = stage.set((frame) => {
-      const y = window.scrollY;
-      const { small, H } = frame;
+      const { small, H, y } = frame;
       if (Math.abs(y - before) > 0.5) heading = y > before ? 1 : 0;
       before = y;
       down = mix(down, heading, frame.k(0.08));
@@ -111,7 +115,9 @@ export function useScrollScene(
       // He fades at the waist before the text gets there, not when it has.
       const ahead = beats[j].small?.cut;
       const cut = !small ? undefined : ahead === "waist" && progress > 0.35 ? ahead : beats[i].small?.cut;
-      return { light, spot, lift: Math.max(0, y - marks[last]), cut, drift };
+      // The floor goes only once he fades, and never comes and goes in between.
+      const sunk = small ? mix(hidden(i), hidden(j), smooth(0.35, 1, progress)) : 0;
+      return { light, spot, sunk, cut, drift };
     });
 
     return () => {
