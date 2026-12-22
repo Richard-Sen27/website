@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Divider } from "@/components/ui/Flourish";
 import Reveal from "@/components/motion/Reveal";
 import { clamp, mix, smooth, stage } from "@/components/stage/engine";
-import type { Piece } from "@/lib/wall";
+import { CARVING, type Piece } from "@/lib/wall";
 import Framed from "./Framed";
 
 export interface WallCopy {
@@ -19,6 +19,8 @@ export interface WallCopy {
 const STEP = 80;
 /** And how many more when it hangs far from where the visitor stands. */
 const WALK = 45;
+/** And how many more to come back into view after its account was read. */
+const RETURN = 25;
 /** Frames it takes to go up to the portrait, on the way through it to its page. */
 const ENTER = 58;
 /** How much closer that brings it, and where in the picture the face is. */
@@ -49,11 +51,20 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
   const open = pieces.find((piece) => piece.id === openId) ?? null;
   const place = open?.kind === "place" ? open : null;
 
+  /** The account of a place, which stays for a moment after it is closed, to fade. */
+  const [told, setTold] = useState(place);
+  if (place && told !== place) setTold(place);
+  useEffect(() => {
+    if (place || !told) return;
+    const timer = setTimeout(() => setTold(null), 220);
+    return () => clearTimeout(timer);
+  }, [place, told]);
+
   /** What the animation loop needs to know about React's side of things. */
   /** The list goes as soon as a picture opens. `listed` itself follows once it has faded. */
   const listing = listed && !open;
   const live = useRef({ open, listed: listing });
-  useEffect(() => {
+  useLayoutEffect(() => {
     live.current = { open, listed: listing };
   }, [open, listing]);
   useEffect(() => {
@@ -98,6 +109,12 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
     let closest = 0;
     let zoom = 1;
     let scrolled = 0;
+    /** Height of the window as the wall sees it. On phones the address bar comes and
+     * goes: an open picture takes no notice, and the wall follows gently. */
+    let tall = 0;
+    let across = 0;
+    /** 1 when the picture comes back from out of sight: then it is already moving. */
+    let drop = 0;
     let first = true;
     let wasListed = false;
 
@@ -112,8 +129,14 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
     const ys = pieces.map((piece) => piece.y);
     const bounds = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
 
-    const release = stage.set(({ W, H, dt, small, calm, k }) => {
+    const release = stage.set(({ W, H: height, dt, small, calm, k }) => {
       const { open } = live.current;
+      const turning = document.documentElement.classList.contains("turning");
+      if (!small || calm || !tall || across !== W) tall = height;
+      else if (!open) tall = Math.abs(height - tall) < 0.3 ? height : mix(tall, height, k(0.07));
+      across = W;
+      wall.style.setProperty("--tall", `${tall}px`);
+      const H = tall;
       zoom = clamp(Math.min(W / 1440, H / 800), small ? 0.66 : 0.7, 1.35);
 
       if (open !== was) {
@@ -121,6 +144,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
           go(open);
           if (focus !== open) {
             openT = 0;
+            drop = 0;
             base.x = cam.x;
             base.y = cam.y;
           }
@@ -164,7 +188,9 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       cam.tx = clamp(cam.tx, bounds[0], bounds[1]);
       cam.ty = clamp(cam.ty, bounds[2], bounds[3]);
       // Opening and closing is one eased move driven by time, the same both ways.
-      openT = clamp(openT + (open ? dt : -dt) / (calm ? 0.001 : step));
+      // It starts back while the text is still fading, so that nothing waits.
+      const closing = Boolean(open) && turning;
+      openT = clamp(openT + (open && !closing ? dt : -dt) / (calm ? 0.001 : step));
       // Going through the portrait. The class is put there and taken away by usePassage.
       const entering = document.documentElement.classList.contains("entering");
       if (entering && !enterT) {
@@ -173,7 +199,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
         from.y = cam.y;
       }
       enterT = clamp(enterT + (entering ? dt : -dt) / ENTER);
-      if (open || entering) {
+      if ((open && !closing) || entering) {
         // The way to a picture and its coming forward are the same movement.
         const way = gentle(open ? openT : enterT);
         cam.x = mix(from.x, cam.tx, way);
@@ -185,18 +211,33 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
         const settle = Math.max(k(0.14), 1 - openT);
         base.x = mix(base.x, cam.x, settle);
         base.y = mix(base.y, cam.y, settle);
+        from.x = cam.x;
+        from.y = cam.y;
       }
       const near = enterT * enterT * (2 - enterT);
       const closer = 1 + CLOSER * near;
-      const E = gentle(openT);
-      // On phones the picture scrolls away with its account.
-      scrolled = open ? (small ? window.scrollY : 0) : scrolled;
+      const E = mix(gentle(openT), 1 - Math.sin(((1 - openT) * Math.PI) / 2), drop);
       // Where .casefile begins, which the frame must not reach.
       const textLeft = W - Math.max(W * 0.095, 136) - Math.min(W * 0.42, 528);
       const middle = Math.min(W * 0.29, (W * 0.04 + textLeft - 24) / 2);
       const spot = small
-        ? { x: 0, y: -H * 0.25 - scrolled, h: H * 0.3, w: W * 0.8 }
+        ? { x: 0, y: -H * 0.25, h: H * 0.3, w: W * 0.8 }
         : { x: middle - W / 2, y: H * 0.01, h: H * 0.7, w: Math.min(W * 0.42, 1.84 * (textLeft - 24 - middle)) };
+
+      // On phones the picture is part of the page while it is open and scrolls away
+      // with its account, see .wall. It comes back from where that left it, but from
+      // no further than just above the window: a long account is no longer a way.
+      if (open && !closing) {
+        const above = H * 0.25 + (open.oh / 2 + CARVING) * Math.min(spot.h / open.oh, spot.w / open.ow);
+        scrolled = small ? Math.min(window.scrollY, above) : 0;
+        if (small && openT === 1) {
+          step = STEP + RETURN * (scrolled / above);
+          drop = smooth(0.75, 1, scrolled / above);
+        }
+      }
+      // While it is still part of the page, the page's scrolling is on top of it.
+      const lift = closing && small ? window.scrollY : 0;
+      const rise = open && !closing ? 0 : scrolled;
 
       const reach = Math.hypot(W, H) * 0.525;
       const grow = small ? 1.05 : 1.1;
@@ -224,7 +265,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
         let opacity = 1;
         if (focus === piece) {
           x = mix(x, spot.x, E);
-          y = mix(y, spot.y, E);
+          y = mix(y, spot.y - rise, E);
           s = mix(s, Math.min(spot.h / piece.oh, spot.w / piece.ow), E);
         } else {
           opacity = 1 - smooth(0, 0.92, openT);
@@ -232,7 +273,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
           y *= 1 + 0.1 * E;
         }
         x *= closer;
-        y = y * closer + down;
+        y = y * closer + down + lift;
         s *= closer;
         const style = links[i].style;
         style.transform = `translate(${x - piece.ow / 2}px,${y - piece.oh / 2}px) scale(${s})`;
@@ -248,12 +289,12 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       view.x = mix(50, small ? 50 : 30, E);
       view.y = mix(48, small ? 26 : 48, E);
       vignette.current?.style.setProperty("--lx", `${view.x}%`);
-      vignette.current?.style.setProperty("--ly", `${view.y}%`);
+      vignette.current?.style.setProperty("--ly", `${(view.y / 100) * H}px`);
       return {
-        light: [view.x / 100, view.y / 100, Math.max(H * 0.72, W * 0.42) / Math.max(H, W * 0.55), 0.95],
+        light: [view.x / 100, ((view.y / 100) * H) / height, Math.max(H * 0.72, W * 0.42) / Math.max(height, W * 0.55), 0.95],
         spot: null,
         // The cloth moves at the pace of the pictures in the middle.
-        pan: [cam.x * zoom * grow * closer, cam.y * zoom * grow * closer - down],
+        pan: [cam.x * zoom * grow * closer, cam.y * zoom * grow * closer - down + (height - H) / 2],
         zoom: zoom * closer,
       };
     });
@@ -456,12 +497,12 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       </div>
 
       {slug ? <Link ref={back} href="/projects" hidden tabIndex={-1} aria-hidden /> : null}
-      {place ? (
-        <article key={place.id} className="casefile">
+      {told ? (
+        <article key={told.id} className="casefile" data-gone={!place || undefined}>
           <Reveal delay={450}>
-            <h2>{place.title}</h2>
-            <p className="note mt-2">{place.meta}</p>
-            <p className="mt-7">{place.text}</p>
+            <h2>{told.title}</h2>
+            <p className="note mt-2">{told.meta}</p>
+            <p className="mt-7">{told.text}</p>
             <p className="mt-8">
               <button type="button" className="pen" onClick={() => openPlace(null)}>
                 {copy.wallLabel}

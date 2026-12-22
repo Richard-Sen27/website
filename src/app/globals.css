@@ -233,9 +233,24 @@
     transition: opacity 0.25s;
   }
 
-  .turning .casefile {
-    opacity: 0;
-    transition: opacity 0.2s;
+  /* An animation, because the one they came in with would override a transition. */
+  .turning.onwall :is(.casefile, .sitefoot),
+  .casefile[data-gone] {
+    animation: vanish 0.22s ease-in-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes sink {
+    to {
+      opacity: 0;
+      translate: 0 2.5rem;
+    }
+  }
+
+  @keyframes vanish {
+    to {
+      opacity: 0;
+    }
   }
 
   /* ---- Links, underlined the way a pen would do it ------------------- */
@@ -944,7 +959,7 @@
   .hang {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: calc(var(--tall, 100%) / 2);
     isolation: isolate;
   }
 
@@ -1057,7 +1072,7 @@
     overflow: auto;
     touch-action: auto;
     cursor: auto;
-    padding: 7.5rem clamp(1.25rem, 14vw, 16rem) 10rem;
+    padding: 7.5rem clamp(1.25rem, 14vw, 16rem) 0;
     background: var(--dark-solid);
     opacity: 0;
     visibility: hidden;
@@ -1079,8 +1094,20 @@
     margin-inline: auto;
   }
 
+  /* Room below the last entry, and before that a dark foot under the button. */
+  .walllist::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 9rem;
+    pointer-events: none;
+    background: linear-gradient(var(--dark-none), var(--dark-solid) 55%);
+  }
+
   .walllist a {
-    padding: 0.7rem 0;
+    display: block;
+    padding: 0.35rem 0;
     opacity: 0;
     transition:
       color 0.3s,
@@ -1667,8 +1694,47 @@
       white-space: normal;
     }
 
+    .walllist {
+      padding-inline: var(--gutter);
+    }
+
+    .walllist a {
+      padding: 0.85rem 0;
+    }
+
     .walllist .leader {
       display: block;
+    }
+
+    .walllist .note {
+      display: block;
+      margin-top: 0.2rem;
+      line-height: 1.35;
+    }
+
+    /* While a picture is open it belongs to the page, so that the browser itself
+     * scrolls it together with the text. The dark around it stays. */
+    .wall[data-open="true"] {
+      position: absolute;
+      inset: 0 auto auto 0;
+      height: var(--tall, 100svh);
+      isolation: isolate;
+    }
+
+    /* On its way back it may be seen above where the wall has been scrolled to. */
+    .turning .wall[data-open="true"] {
+      overflow: clip visible;
+    }
+
+    /* The account sinks away as the picture comes down from above. */
+    .turning.onwall :is(.casefile, .sitefoot),
+    .casefile[data-gone] {
+      animation-name: sink;
+    }
+
+    .wall[data-open="true"] :is(.vignette, .walllist),
+    .wall[data-open="true"]::after {
+      position: fixed;
     }
 
     .leader i {
@@ -1680,7 +1746,8 @@
     }
 
     .plate {
-      bottom: 4.6rem;
+      bottom: 5.8rem;
+      padding-inline: var(--gutter);
     }
 
     .listbutton {

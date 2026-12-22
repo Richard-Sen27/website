@@ -1,7 +1,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-import { isCalm, stage } from "./engine";
+import { isCalm, isSmall, stage } from "./engine";
 
 const onWall = (path: string) => path.startsWith("/projects");
 /** Not pages of this stage: the editor, the API and files. */
@@ -107,7 +107,11 @@ export function usePassage() {
       }
       returning.current = places.current.get(entryKey() ?? "") ?? 0;
       if (isCalm() || elsewhere(to)) return;
-      if (shown.current === "/projects" && onWall(to)) return;
+      if (shown.current === "/projects" && onWall(to)) {
+        // On phones the picture is at the top of its page, and one sees it open.
+        if (isSmall()) returning.current = 0;
+        return;
+      }
       event.stopImmediatePropagation();
       leave(to, () => {
         resent = true;
