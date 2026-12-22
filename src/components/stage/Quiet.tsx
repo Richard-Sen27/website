@@ -20,6 +20,8 @@ export default function Quiet({
     return stage.set((frame) => ({
       light: where,
       spot: frame.small ? (phone ?? [1.8, 0.97, 1.02]) : stand,
+      // On phones the text follows below him, so he ends at the waist.
+      cut: frame.small && phone ? "waist" : undefined,
     }));
   }, [key]);
   return null;

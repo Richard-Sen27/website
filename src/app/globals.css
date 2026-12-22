@@ -102,6 +102,7 @@
   ::selection {
     background: var(--selection-bg);
     color: var(--ink-inverse);
+    -webkit-text-fill-color: var(--ink-inverse);
   }
 
   /* Resting state before an element scrolls into view. Guarded by .js, so
@@ -173,6 +174,26 @@
     top: 1212px;
     width: 1500px;
     height: 420px;
+  }
+
+  .fig img {
+    transition: filter 0.9s var(--ease-stage);
+  }
+
+  /* On arrival he stands in the dark until the lamp is lit. */
+  #host {
+    animation: lit 1.6s 0.15s var(--ease-stage) backwards;
+  }
+
+  @keyframes lit {
+    from {
+      filter: brightness(0);
+    }
+  }
+
+  .changing .fig img {
+    filter: brightness(0);
+    transition-duration: 0.45s;
   }
 
   /* ---- Pages come and go -------------------------------------------- */
@@ -415,7 +436,27 @@
 
   /* A theatre programme: what, a row of dots, and who. */
   .programme > * + * {
-    margin-top: 1.5rem;
+    margin-top: 1.9rem;
+  }
+
+  .programme > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .programme > li > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* A page of the handbook opens with a large first letter. */
+  .initial > p:first-child::first-letter {
+    float: left;
+    margin: 0.07em 0.1em 0 -0.03em;
+    font-size: 5.3em;
+    line-height: 0.78;
+    color: var(--accent);
   }
 
   .leader {
@@ -430,6 +471,10 @@
     border-bottom: 2px dotted var(--ink-faint);
     translate: 0 -0.2em;
     opacity: 0.7;
+  }
+
+  .leader span {
+    white-space: nowrap;
   }
 
   .leader strong {
@@ -517,6 +562,33 @@
     text-align: right;
   }
 
+  /* Lit letters, see HomeScene. Selected text needs its colour back. */
+  .hello h1 {
+    color: transparent;
+    background: radial-gradient(
+      circle max(46vw, 34rem) at var(--lamp-x, 50%) var(--lamp-y, 50%),
+      var(--paper-from) 30%,
+      var(--ink) 55%,
+      var(--accent-hover) 82%,
+      var(--accent)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .attire {
+    left: var(--gutter);
+    bottom: clamp(1.6rem, 4.4vh, 2.6rem);
+    padding-bottom: 0.2em;
+    animation-delay: 2.5s !important;
+    color: var(--ink-muted);
+  }
+
+  .attire .pen {
+    margin-left: 0.5rem;
+    color: var(--ink);
+  }
+
   .greeting {
     left: var(--gutter);
     top: calc(50% - min(10vw, 22.5vh));
@@ -566,7 +638,7 @@
   }
 
   .cardscene {
-    height: 260vh;
+    height: 220vh;
   }
 
   .cardscene > :first-child {
@@ -710,6 +782,132 @@
     fill: none;
     stroke: var(--paper-line);
     stroke-width: 1;
+  }
+
+  /* Things that hang or lie loose turn a little towards the hand, and the lamp
+   * runs across them. The position comes from the stage. */
+  .fr,
+  .card {
+    --gx: 0.5;
+    --gy: 0.5;
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .fr[data-lit],
+  .card[data-lit] {
+    transform: perspective(1100px) rotateX(calc((0.5 - var(--gy)) * 7deg)) rotateY(calc((var(--gx) - 0.5) * 7deg));
+    transition-duration: 0.25s;
+  }
+
+  .fr::after,
+  .face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at calc(var(--gx) * 100%) calc(var(--gy) * 100%), var(--gleam), transparent 58%);
+    mix-blend-mode: soft-light;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .fr::after {
+    mix-blend-mode: overlay;
+  }
+
+  .fr[data-lit]::after,
+  .card[data-lit] .face::after {
+    opacity: 1;
+  }
+
+  /* ---- Medals --------------------------------------------------------- */
+  .medal {
+    --metal-light: var(--gold-light);
+    --metal: var(--accent);
+    --metal-deep: var(--gold-deep);
+    width: 4.25rem;
+    height: 4.25rem;
+    flex: none;
+    border-radius: 50%;
+    background: conic-gradient(
+      from -50deg,
+      var(--metal-light),
+      var(--metal) 14%,
+      var(--metal-deep) 34%,
+      var(--metal) 50%,
+      var(--metal-light) 62%,
+      var(--metal) 76%,
+      var(--metal-deep) 88%,
+      var(--metal-light)
+    );
+    box-shadow:
+      0 8px 16px var(--shadow-near),
+      0 1px 2px var(--shadow-deep);
+    font-family: var(--font-sans);
+  }
+
+  .medal[data-metal="silver"] {
+    --metal-light: var(--silver-light);
+    --metal: var(--silver);
+    --metal-deep: var(--silver-deep);
+  }
+
+  .medal[data-metal="bronze"] {
+    --metal-light: var(--bronze-light);
+    --metal: var(--bronze);
+    --metal-deep: var(--bronze-deep);
+  }
+
+  .medal-body {
+    fill: var(--metal-light);
+    opacity: 0.42;
+  }
+
+  .medal-line {
+    fill: none;
+    stroke: var(--metal-deep);
+  }
+
+  .medal-leaf,
+  .medal text {
+    fill: var(--metal-deep);
+  }
+
+  .medal text {
+    letter-spacing: 0.04em;
+  }
+
+  /* ---- On to the next picture ------------------------------------------ */
+  .onward {
+    display: block;
+    margin-top: 4rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--accent-line);
+  }
+
+  .onward > span {
+    display: block;
+  }
+
+  .onwardtitle {
+    font-size: var(--text-h2);
+    line-height: 1.15;
+    transition: color 0.4s;
+  }
+
+  .onwardtitle i {
+    display: inline-block;
+    font-style: normal;
+    color: var(--accent);
+    transition: translate 0.6s var(--ease-stage);
+  }
+
+  .onward:hover .onwardtitle {
+    color: var(--accent-hover);
+  }
+
+  .onward:hover i {
+    translate: 0.35em 0;
   }
 
   /* ---- Framed pictures ------------------------------------------------ */
@@ -1387,6 +1585,27 @@
       line-height: 1.4;
     }
 
+    /* Only the offer, in the space beside him. */
+    .attire {
+      left: auto;
+      right: var(--gutter);
+      top: 56svh;
+      bottom: auto;
+    }
+
+    .attire span {
+      display: none;
+    }
+
+    .programme > li {
+      gap: 1.1rem;
+    }
+
+    .medal {
+      width: 3.4rem;
+      height: 3.4rem;
+    }
+
     .hello::after {
       content: "";
       inset: auto 0 0;
@@ -1465,6 +1684,10 @@
     .cardactions {
       bottom: 7vh;
       gap: 1.6rem;
+    }
+
+    .leader span {
+      white-space: normal;
     }
 
     .walllist .leader,

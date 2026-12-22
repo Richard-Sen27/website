@@ -5,6 +5,7 @@ import { getCopy } from "copy-ink/server";
 import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/motion/Reveal";
 import { AboutScene } from "@/components/stage/Scenes";
+import Medal from "@/components/ui/Medal";
 import Paragraphs from "@/components/ui/Paragraphs";
 import Framed from "@/components/wall/Framed";
 import { getGlobal, objectList, type Award, type StackEntry } from "@/lib/content";
@@ -69,7 +70,7 @@ export default async function AboutPage() {
       <section id="method" className="beside md:min-h-[130vh]" data-side="left">
         <Reveal>
           <h2 className="mb-7">{copy.get("bio.heading")}</h2>
-          <div className="space-y-5">
+          <div className="initial space-y-5">
             <Paragraphs text={copy.get("bio.body")} />
           </div>
         </Reveal>
@@ -128,6 +129,8 @@ export default async function AboutPage() {
             <ul className="programme">
               {awards.map((award) => (
                 <li key={award.date + award.title}>
+                  <Medal place={award.place} />
+                  <div>
                   <p className="leader">
                     <strong>{award.title}</strong> <i aria-hidden />
                     <span>{PLACES[award.place] ?? award.place}</span>
@@ -136,6 +139,7 @@ export default async function AboutPage() {
                     {award.date}, {award.org}
                   </p>
                   {award.note ? <p className="mt-1">{award.note}</p> : null}
+                  </div>
                 </li>
               ))}
             </ul>

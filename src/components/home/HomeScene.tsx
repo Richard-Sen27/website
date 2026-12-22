@@ -3,7 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 
 import CallingCard, { saveContact, type CardDetails } from "@/components/card/CallingCard";
-import { mix, smooth } from "@/components/stage/engine";
+import { mix, smooth, stage } from "@/components/stage/engine";
 import { useScrollScene, type Beat } from "@/components/stage/useScrollScene";
 
 const BEATS: Beat[] = [
@@ -27,12 +27,20 @@ export default function CardScene({
   const actions = useRef<HTMLDivElement>(null);
   const eased = useRef(0);
   const lead = useRef<HTMLElement>(null);
+  const name = useRef<HTMLElement>(null);
   const [turned, setTurned] = useState(false);
 
   useScrollScene(BEATS, (y, marks, { W, H, small, k }) => {
     // On phones the opening line would be carried across his coat.
     lead.current ??= document.querySelector<HTMLElement>("#hello .lead");
     if (lead.current) lead.current.style.opacity = small ? String(1 - smooth(0.06, 0.26, y / H)) : "";
+    // The lettering is gilt where the lamp does not reach and pale where it does.
+    name.current ??= document.querySelector<HTMLElement>("#hello h1");
+    if (name.current && y < H) {
+      const box = name.current.getBoundingClientRect();
+      name.current.style.setProperty("--lamp-x", `${(stage.lamp[0] - box.left).toFixed(1)}px`);
+      name.current.style.setProperty("--lamp-y", `${(stage.lamp[1] - box.top).toFixed(1)}px`);
+    }
     const card = flight.current;
     if (!card || !note.current || !actions.current) return;
     const progress = Math.min(1, Math.max(0, (y - marks[3]) / Math.max(1, marks[4] - marks[3])));

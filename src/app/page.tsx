@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCopy } from "copy-ink/server";
 
+import Attire from "@/components/home/Attire";
 import CardScene, { Greeting } from "@/components/home/HomeScene";
 import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/motion/Reveal";
@@ -46,6 +47,7 @@ export default async function HomePage() {
           <span>{first}</span> <span>{rest.join(" ")}</span>
         </h1>
         <p className="lead">{copy.get("hero.lead")}</p>
+        <Attire label={copy.get("hero.change")} />
       </section>
 
       <section id="about" className="beside after-host md:min-h-[150vh]" data-side="right">

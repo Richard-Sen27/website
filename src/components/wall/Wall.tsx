@@ -201,7 +201,9 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       return {
         light: [view.x / 100, view.y / 100, Math.max(H * 0.72, W * 0.42) / Math.max(H, W * 0.55), 0.95],
         spot: null,
-        pan: [cam.x * zoom, cam.y * zoom],
+        // The cloth moves at the pace of the pictures in the middle.
+        pan: [cam.x * zoom * grow, cam.y * zoom * grow],
+        zoom,
       };
     });
 
