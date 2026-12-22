@@ -28,7 +28,7 @@ export async function generateMetadata({
 
   const title = field(project, "title");
   const description = field(project, "summary");
-  const url = absoluteUrl(`/projects/${slug}`);
+  const url = absoluteUrl(`/gallery/${slug}`);
 
   return {
     title,
@@ -70,8 +70,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
       <JsonLd
         schema={breadcrumbSchema([
           { name: "Home", path: "/" },
-          { name: "Projects", path: "/projects" },
-          { name: field(project, "title"), path: `/projects/${slug}` },
+          { name: "Projects", path: "/gallery" },
+          { name: field(project, "title"), path: `/gallery/${slug}` },
         ])}
       />
 
@@ -111,7 +111,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             </div>
 
             <p className="mt-12">
-              <Link href="/projects" className="pen">
+              <Link href="/gallery" className="pen">
                 Back to the gallery
               </Link>
             </p>

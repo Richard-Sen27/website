@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { isCalm, isSmall, stage } from "./engine";
 
-const onWall = (path: string) => path.startsWith("/projects");
+const onWall = (path: string) => path.startsWith("/gallery");
 /** Not pages of this stage: the editor, the API and files. */
 const elsewhere = (path: string) => /^\/(admin|api)|\.\w+$/.test(path);
 
@@ -89,7 +89,7 @@ export function usePassage() {
       returning.current = null;
       if (isCalm()) return;
       // From the open wall a picture comes forward by itself.
-      if (shown.current === "/projects" && onWall(to)) return;
+      if (shown.current === "/gallery" && onWall(to)) return;
       event.preventDefault();
       leave(to, () => router.push(to + link.search + link.hash), "door" in link.dataset);
     };
@@ -107,7 +107,7 @@ export function usePassage() {
       }
       returning.current = places.current.get(entryKey() ?? "") ?? 0;
       if (isCalm() || elsewhere(to)) return;
-      if (shown.current === "/projects" && onWall(to)) {
+      if (shown.current === "/gallery" && onWall(to)) {
         // On phones the picture is at the top of its page, and one sees it open.
         if (isSmall()) returning.current = 0;
         return;

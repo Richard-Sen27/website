@@ -41,7 +41,7 @@ export default defineConfig({
       label: "Projects",
       path: "_collections/projects",
       slugFrom: "title",
-      route: "/projects/[slug]",
+      route: "/gallery/[slug]",
       orderBy: { field: "year", direction: "desc" },
       fields: {
         title: { type: "text", label: "Title", required: true },
@@ -60,7 +60,7 @@ export default defineConfig({
           description: "Client, course or event this was built for",
         },
         featured: { type: "boolean", label: "Show on homepage" },
-        // Drives the filter on /projects. Deliberately a short fixed list:
+        // Drives the filter on /gallery. Deliberately a short fixed list:
         // filtering by raw tags produced 26 buttons for 7 projects, most of
         // which isolated a single card.
         category: {

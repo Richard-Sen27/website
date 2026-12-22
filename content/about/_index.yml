@@ -177,14 +177,14 @@ asides:
         could publish without me. They then elected me webmaster.
       link:
         label: "How that went"
-        href: "/projects/volkstanzverband-burgenland"
+        href: "/gallery/volkstanzverband-burgenland"
     - title: "I wrote the tool this page is edited with"
       body: >-
         The words here live in a small content system of my own, copy-ink. It is
         open source, and other people can use it too.
       link:
         label: "About copy-ink"
-        href: "/projects/copy-ink"
+        href: "/gallery/copy-ink"
     - title: "I check the books"
       body: >-
         I am an auditor of the Austrian Excellence Society and go through its

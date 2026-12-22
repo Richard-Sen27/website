@@ -29,7 +29,7 @@ export function projectMeta(project: CollectionItem): string {
 /** Everything that hangs on the wall, the portrait in the middle first. */
 export async function getPieces(): Promise<Piece[]> {
   const [copy, global, projects] = await Promise.all([
-    getCopy({ scope: "projects" }),
+    getCopy({ scope: "gallery" }),
     getGlobal(),
     getList("projects"),
   ]);
@@ -54,12 +54,12 @@ export async function getPieces(): Promise<Piece[]> {
       kind: "project",
       title: field(project, "title"),
       meta: projectMeta(project),
-      href: `/projects/${project.slug}`,
+      href: `/gallery/${project.slug}`,
     });
   }
   for (const place of objectList<Place>(copy, "places")) {
     const hook = PLACE_HOOKS[place.id];
-    if (hook) pieces.push({ ...hung(hook), ...place, kind: "place", href: `/projects#${place.id}` });
+    if (hook) pieces.push({ ...hung(hook), ...place, kind: "place", href: `/gallery#${place.id}` });
   }
   return pieces;
 }

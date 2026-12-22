@@ -1,4 +1,4 @@
-# dev.richard-senger.com
+# richard-senger.com
 
 Personal site. Next.js 16 (App Router), React 19, Tailwind 4, GSAP, and
 [copy-ink](https://richard-sen27.github.io/copy-ink/) for content.
@@ -60,7 +60,7 @@ content/
   _global.yml               site name, socials, nav, footer, stack
   _index.yml                -> /
   about/_index.yml          -> /about
-  projects/_index.yml       -> /projects
+  gallery/_index.yml        -> /gallery
   _collections/projects/    one YAML file per project
 posts/*.mdx                 blog posts, deliberately outside content/
 ```

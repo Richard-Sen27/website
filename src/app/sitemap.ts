@@ -10,7 +10,7 @@ const STATIC_ROUTES: [path: string, priority: number, frequency: "monthly" | "ye
   [
     ["/", 1, "monthly"],
     ["/about", 0.9, "monthly"],
-    ["/projects", 0.8, "monthly"],
+    ["/gallery", 0.8, "monthly"],
     ["/contact", 0.7, "yearly"],
     ["/imprint", 0.2, "yearly"],
     ["/privacy", 0.2, "yearly"],
@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority,
     })),
     ...projectSlugs.map((slug) => ({
-      url: absoluteUrl(`/projects/${slug}`),
+      url: absoluteUrl(`/gallery/${slug}`),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

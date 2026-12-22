@@ -190,7 +190,7 @@ export default async function AboutPage() {
             <Link href="/contact" className="pen">
               {copy.get("farewell.card")}
             </Link>
-            <Link href="/projects" className="pen">
+            <Link href="/gallery" className="pen">
               {copy.get("farewell.wall")}
             </Link>
           </p>
@@ -207,7 +207,7 @@ function Stop({ entry, flip }: { entry: Entry; flip: boolean }) {
   return (
     <div className="stop" data-painted={Boolean(hook)} data-flip={Boolean(hook) && flip}>
       {hook ? (
-        <Link href={`/projects#${entry.painting}`} className="lifts w-44 sm:w-full" aria-label={`${entry.org}, in the gallery`}>
+        <Link href={`/gallery#${entry.painting}`} className="lifts w-44 sm:w-full" aria-label={`${entry.org}, in the gallery`}>
           <Framed piece={hung(hook)} alt={`Painting for ${entry.org}`} />
         </Link>
       ) : null}

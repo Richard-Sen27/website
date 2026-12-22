@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { clamp, isSmall, mix, rise, smooth, stage, wing, type Cut, type Frame, type Light, type Spot } from "./engine";
+import { clamp, isSmall, mix, rise, smooth, stage, wing, type Cut, type Frame, type Light, type Look, type Spot } from "./engine";
 
 export interface Beat {
   /** Selector of the section this beat belongs to. */
@@ -18,11 +18,13 @@ export interface Beat {
 /**
  * A page told as a series of beats. He rests at each one and walks to the next
  * as the visitor scrolls. `onTick` receives the scroll position and the beats'
- * offsets, for anything else on the page that moves with them.
+ * offsets, for anything else on the page that moves with them. `drift` is the
+ * way the wall passes while he is away, best the way he left and will return.
  */
 export function useScrollScene(
   beats: Beat[],
   onTick?: (y: number, marks: number[], frame: Frame) => void,
+  drift?: Look["drift"],
 ) {
   const tickRef = useRef(onTick);
   useEffect(() => {
@@ -93,7 +95,7 @@ export function useScrollScene(
       // He fades at the waist before the text gets there, not when it has.
       const ahead = beats[j].small?.cut;
       const cut = !small ? undefined : ahead === "waist" && progress > 0.35 ? ahead : beats[i].small?.cut;
-      return { light, spot, lift: Math.max(0, y - marks[last]), cut };
+      return { light, spot, lift: Math.max(0, y - marks[last]), cut, drift };
     });
 
     return () => {
@@ -101,5 +103,5 @@ export function useScrollScene(
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [beats]);
+  }, [beats, drift]);
 }

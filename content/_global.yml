@@ -5,7 +5,7 @@ role: "Software Engineer"
 tagline: "Full-stack engineering and applied AI, from Vienna."
 email: "contact@richard-senger.com"
 location: "Vienna, Austria"
-baseUrl: "https://dev.richard-senger.com"
+baseUrl: "https://richard-senger.com"
 
 socials:
   - label: "GitHub"
@@ -19,7 +19,7 @@ nav:
   - label: "About"
     href: "/about"
   - label: "Gallery"
-    href: "/projects"
+    href: "/gallery"
   - label: "Contact"
     href: "/contact"
 
