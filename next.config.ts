@@ -20,6 +20,15 @@ const cpus = Number(process.env.NEXT_BUILD_CPUS) || 1;
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // The site has one address. The old one and www lead there, path and all.
+  redirects: async () => [
+    {
+      source: '/:path*',
+      has: [{ type: 'host', value: '(?:dev|www)\\.richard-senger\\.com' }],
+      destination: 'https://richard-senger.com/:path*',
+      permanent: true,
+    },
+  ],
   // Paintings and music keep their names when they change, so a week, not forever.
   headers: async () => [
     {

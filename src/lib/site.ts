@@ -4,7 +4,7 @@
  * `content/_global.yml` instead.
  */
 export const site = {
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://dev.richard-senger.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://richard-senger.com",
   name: "Richard Senger",
   locale: "en_US",
   twitter: "@RichardSen27",
