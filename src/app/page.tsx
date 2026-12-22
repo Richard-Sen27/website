@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCopy } from "copy-ink/server";
+import { Copy } from "copy-ink";
 
 import CardScene, { Greeting } from "@/components/home/HomeScene";
 import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/motion/Reveal";
 import { Divider } from "@/components/ui/Flourish";
-import Paragraphs from "@/components/ui/Paragraphs";
 import Framed from "@/components/wall/Framed";
 import { cardDetails } from "@/lib/card";
 import { getGlobal } from "@/lib/content";
@@ -27,8 +26,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [copy, global, pieces, schema] = await Promise.all([
-    getCopy({ scope: "" }),
+  const [global, pieces, schema] = await Promise.all([
     getGlobal(),
     getPieces(),
     person(),
@@ -36,29 +34,34 @@ export default async function HomePage() {
   const [first, ...rest] = global.get("siteName").split(" ");
 
   return (
-    <>
+    <Copy.Page scope="">
       <JsonLd schema={schema} />
       <JsonLd schema={websiteSchema(global.get("tagline"))} />
 
       <section id="hello" className="hello">
         <Greeting />
         <h1>
-          <span>{first}</span> <span>{rest.join(" ")}</span>
+          <span>
+            <Copy field="siteName" scope="_global" format={() => first} />
+          </span>{" "}
+          <span>
+            <Copy field="siteName" scope="_global" format={() => rest.join(" ")} />
+          </span>
         </h1>
-        <p className="lead">{copy.get("hero.lead")}</p>
+        <p className="lead"><Copy field="hero.lead" /></p>
       </section>
 
       <section id="about" className="beside after-host md:min-h-[150vh]" data-side="right">
         <Reveal>
-          <h2 className="mb-7">{copy.get("about.heading")}</h2>
+          <h2 className="mb-7"><Copy field="about.heading" /></h2>
           <div className="space-y-5">
-            <Paragraphs text={copy.get("about.body")} />
+            <Copy.Rich field="about.body" />
           </div>
           <Divider className="my-9" />
-          <p>{copy.get("about.path")}</p>
+          <p><Copy field="about.path" /></p>
           <p className="mt-8">
             <Link href="/about" className="pen">
-              {copy.get("about.cta")}
+              <Copy field="about.cta" />
             </Link>
           </p>
         </Reveal>
@@ -66,11 +69,11 @@ export default async function HomePage() {
 
       <section id="glimpse" className="glimpse">
         <Reveal className="max-w-[30rem]">
-          <h2 className="mb-7">{copy.get("work.heading")}</h2>
-          <p>{copy.get("work.body")}</p>
+          <h2 className="mb-7"><Copy field="work.heading" /></h2>
+          <p><Copy field="work.body" /></p>
           <p className="mt-5">
             <Link href="/gallery" className="pen">
-              {copy.get("work.cta")}
+              <Copy field="work.cta" />
             </Link>
           </p>
         </Reveal>
@@ -95,12 +98,12 @@ export default async function HomePage() {
       <CardScene
         details={await cardDetails()}
         copy={{
-          heading: copy.get("card.heading"),
-          body: copy.get("card.body"),
-          turn: copy.get("card.turn"),
-          save: copy.get("card.save"),
+          heading: <Copy field="card.heading" scope="" />,
+          body: <Copy field="card.body" scope="" />,
+          turn: <Copy field="card.turn" scope="" />,
+          save: <Copy field="card.save" scope="" />,
         }}
       />
-    </>
+    </Copy.Page>
   );
 }

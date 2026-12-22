@@ -83,7 +83,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             <h1 className="text-(length:--text-h2)">
               <Copy field="title" />
             </h1>
-            <p className="note mt-2">{projectMeta(project)}</p>
+            <p className="note mt-2"><Copy field="context" format={() => projectMeta(project)} /></p>
 
             <p className="mt-7">
               <Copy field="summary" />
@@ -106,8 +106,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
             ))}
 
             <div className="note mt-12 space-y-1.5">
-              {role ? <p>My part: {role}</p> : null}
-              {tags.length ? <p>Made with: {tags.join(", ")}</p> : null}
+              {role ? <p>My part: <Copy field="role" /></p> : null}
+              {tags.length ? <p>Made with: <Copy field="tags" format={() => tags.join(", ")} /></p> : null}
             </div>
 
             <p className="mt-12">

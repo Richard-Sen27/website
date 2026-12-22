@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import CallingCard, { saveContact, type CardDetails } from "./CallingCard";
 
@@ -10,7 +10,7 @@ export default function CardOnTable({
   copy,
 }: {
   details: CardDetails;
-  copy: { turn: string; save: string };
+  copy: { turn: ReactNode; save: ReactNode };
 }) {
   const [turned, setTurned] = useState(false);
   return (

@@ -1,32 +1,33 @@
 import Link from "next/link";
+import { Copy } from "copy-ink";
 
-import { getGlobal, objectList, type NavLink, type SocialLink } from "@/lib/content";
+import type { NavLink, SocialLink } from "@/lib/content";
 
-export default async function Footer() {
-  const global = await getGlobal();
-  const links = objectList<NavLink>(global, "footer.links");
-  const socials = objectList<SocialLink>(global, "socials");
-
+export default function Footer() {
   return (
     <footer className="sitefoot">
       <p>
-        © {new Date().getFullYear()} {global.get("siteName")}
+        © {new Date().getFullYear()} <Copy field="siteName" scope="_global" />
       </p>
       <ul>
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className="penhover">
-              {link.label}
-            </Link>
-          </li>
-        ))}
-        {socials.map((social) => (
-          <li key={social.href}>
-            <a href={social.href} target="_blank" rel="noopener noreferrer me" className="penhover">
-              {social.label}
-            </a>
-          </li>
-        ))}
+        <Copy.Each field="footer.links" scope="_global">
+          {(link: NavLink) => (
+            <li>
+              <Link href={link.href} className="penhover">
+                {link.label}
+              </Link>
+            </li>
+          )}
+        </Copy.Each>
+        <Copy.Each field="socials" scope="_global">
+          {(social: SocialLink) => (
+            <li>
+              <a href={social.href} target="_blank" rel="noopener noreferrer me" className="penhover">
+                {social.label}
+              </a>
+            </li>
+          )}
+        </Copy.Each>
       </ul>
     </footer>
   );

@@ -486,7 +486,7 @@
     gap: 3.6rem clamp(2.5rem, 5vw, 5rem);
   }
 
-  .programme > li {
+  .programme li {
     display: flex;
     align-items: center;
     gap: 1.7rem;
@@ -519,7 +519,8 @@
   }
 
   /* A page of the handbook opens with a large first letter. */
-  .initial > p:first-child::first-letter {
+  .initial > p:first-child::first-letter,
+  .initial > [data-copy-field] > p:first-child::first-letter {
     float: left;
     margin: 0.07em 0.1em 0 -0.03em;
     font-size: 5.3em;
@@ -633,8 +634,20 @@
     animation-delay: 0.7s !important;
   }
 
-  .hello h1 span:first-child {
+  .hello h1 > span:first-child {
     text-align: right;
+  }
+
+  /* For a signed-in editor: outlines take the colour of the text, which is
+   * transparent here, and the soft edge would cut them off. */
+  .hello h1 [data-copy-field] {
+    color: var(--ink);
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hello > :is(h1, .lead):has([data-copy-field]) {
+    -webkit-mask: none;
+    mask: none;
   }
 
   /* Lit letters, see HomeScene. Selected text needs its colour back. */
@@ -1419,7 +1432,13 @@
     line-height: 1.65;
   }
 
-  .prose-ink > * + * {
+  /* A signed-in editor has one more element around a rich text. */
+  [data-copy-field] > p + p {
+    margin-block-start: 1.25rem;
+  }
+
+  .prose-ink > * + *,
+  .prose-ink > [data-copy-field] > * + * {
     margin-block-start: 1.5em;
   }
 
@@ -1592,7 +1611,7 @@
       line-height: 0.86;
     }
 
-    .hello h1 span {
+    .hello h1 > span {
       display: block;
       text-align: left !important;
     }
@@ -1623,7 +1642,7 @@
       gap: 2.6rem;
     }
 
-    .programme > li {
+    .programme li {
       gap: 1.2rem;
     }
 
