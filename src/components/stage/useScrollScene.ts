@@ -4,6 +4,11 @@ import { useEffect, useRef } from "react";
 
 import { clamp, isSmall, mix, rise, smooth, stage, wing, type Cut, type Frame, type Light, type Look, type Spot } from "./engine";
 
+/** From his feet to the top of his tallest hat, as a share of the picture. */
+const CROWN = 0.895;
+/** The furthest down his feet go to make room for a title. */
+const LOWEST = 0.94;
+
 export interface Beat {
   /** Selector of the section this beat belongs to. */
   at: string;
@@ -12,7 +17,7 @@ export interface Beat {
   light: Light;
   spot: Spot;
   /** Overrides for phones. */
-  small?: { light?: Light; spot?: Spot; align?: Beat["align"]; /** Scrolls away with the page. */ rides?: boolean; cut?: Cut };
+  small?: { light?: Light; spot?: Spot; align?: Beat["align"]; /** Scrolls away with the page. */ rides?: boolean; cut?: Cut; /** Selector of a title above him. He stands low enough for his hat to clear it. */ under?: string };
 }
 
 /**
@@ -33,6 +38,8 @@ export function useScrollScene(
 
   useEffect(() => {
     let marks: number[] = beats.map((_, i) => i);
+    /** Where he stands on phones at each beat, once he has made room for a title. */
+    let places: (Spot | undefined)[] = [];
     const measure = () => {
       const small = isSmall();
       const H = window.innerHeight;
@@ -47,6 +54,15 @@ export function useScrollScene(
         return (previous = Math.max(previous + 1, mark));
       });
       marks[0] = 0;
+      places = beats.map(({ small: phone }, i) => {
+        const above = small && phone?.under ? document.querySelector(phone.under) : null;
+        if (!above || !phone?.spot) return phone?.spot;
+        const [x, foot, height] = phone.spot;
+        const top = (above.getBoundingClientRect().bottom + window.scrollY - marks[i] - 8) / H;
+        // Text may cross his legs, never his face. Smaller only to stay in the picture.
+        const stand = clamp(top + height * CROWN, foot, Math.max(foot, LOWEST));
+        return [x, stand, clamp((stand - top) / CROWN, 0.3, height)];
+      });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -64,7 +80,7 @@ export function useScrollScene(
       before = y;
       down = mix(down, heading, frame.k(0.08));
       const lightOf = (i: number) => (small && beats[i].small?.light) || beats[i].light;
-      const spotOf = (i: number) => (small && beats[i].small?.spot) || beats[i].spot;
+      const spotOf = (i: number) => (small && places[i]) || beats[i].spot;
 
       tickRef.current?.(y, marks, frame);
 
