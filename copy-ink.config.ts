@@ -1,4 +1,20 @@
-import { defineConfig } from "copy-ink/config";
+import { defineConfig, type FieldSchema } from "copy-ink/config";
+
+import { site } from "./src/lib/site.ts";
+
+const text = (label: string, more: { required?: boolean; multiline?: boolean; description?: string } = {}) =>
+  ({ type: "text", label, ...more }) as const;
+const list = (label: string, itemLabel: string, fields: Record<string, FieldSchema>) =>
+  ({ type: "list", label, itemLabel, of: { fields } }) as const;
+
+const link = { label: text("Label", { required: true }), href: text("Address", { required: true }) };
+
+/** The paintings in src/lib/wall.ts that are not projects. */
+const painting = {
+  type: "select",
+  label: "Painting",
+  options: ["theatre", "london", "prague", "vienna", "brussels"],
+} as const;
 
 export default defineConfig({
   contentDir: "content",
@@ -6,15 +22,11 @@ export default defineConfig({
   defaultLocale: "en",
   locales: ["en"],
 
-  // Every page YAML carries a `meta:` block and pages build their metadata from
-  // it via getMetadata(), which reads `meta` regardless of this flag.
-  //
-  // Left off deliberately: in 0.2.0 the `meta-conflict` rule in
-  // core/naming.js fires on *any* root `meta` key whenever autoMetadata is on,
-  // so `copy-ink check` exits 1 on the documented happy path. The hint ("meta
-  // must hold title/description — not your own data") suggests it should only
-  // fire when meta carries keys beyond title/description/openGraph.
-  autoMetadata: false,
+  // Behind Dokploy's proxy the server only knows its bind address, and GitHub
+  // would refuse a sign-in that leads back to it. In development the request is right.
+  siteUrl: process.env.NODE_ENV === "production" ? site.url : undefined,
+
+  autoMetadata: true,
 
   // Loud in development, silent in production: an unfilled key renders its own
   // path while the content is still being written, and nothing once shipped.
@@ -73,12 +85,81 @@ export default defineConfig({
             { label: "Open source", value: "Open source" },
           ],
         },
+        tags: { type: "list", label: "Made with", itemLabel: "Tag", of: { type: "text" } },
         cover: { type: "image", label: "Cover image" },
         liveUrl: { type: "text", label: "Live URL" },
         codeUrl: { type: "text", label: "Source URL" },
         problem: { type: "richtext", label: "The problem" },
         approach: { type: "richtext", label: "The approach" },
         outcome: { type: "richtext", label: "The outcome" },
+      },
+    },
+  },
+
+  // Only what the editor could not guess from the content: names, and the lists.
+  pages: {
+    "": { label: "Home" },
+    about: {
+      label: "About",
+      fields: {
+        "pillars.items": list("What I do", "Skill", {
+          title: text("Title", { required: true }),
+          body: text("Text", { multiline: true }),
+        }),
+        "experience.items": list("Jobs", "Job", {
+          period: text("Period", { required: true }),
+          title: text("Title", { required: true }),
+          org: text("Company", { required: true }),
+          painting,
+          body: text("Text", { multiline: true }),
+        }),
+        "education.items": list("Education", "School", {
+          period: text("Period", { required: true }),
+          title: text("Degree", { required: true }),
+          org: text("School", { required: true }),
+          body: text("Text", { multiline: true }),
+        }),
+        "awards.items": list("Awards", "Award", {
+          date: text("Date", { required: true }),
+          place: { type: "select", label: "Place", required: true, options: ["1st", "2nd", "3rd", "Award"] },
+          title: text("Title", { required: true }),
+          org: text("Held by"),
+          note: text("Note", { multiline: true }),
+        }),
+        // An entry's `link` is a pair, which a list cannot describe. It is kept as it is.
+        "asides.items": list("A few more things", "Entry", {
+          title: text("Title", { required: true }),
+          body: text("Text", { multiline: true }),
+        }),
+      },
+    },
+    gallery: {
+      label: "Gallery",
+      fields: {
+        places: list("Pictures that are not projects", "Picture", {
+          id: { ...painting, required: true },
+          title: text("Title", { required: true }),
+          caption: text("Caption"),
+          text: text("Text", { multiline: true }),
+        }),
+      },
+    },
+    _global: {
+      label: "Whole site",
+      fields: {
+        socials: list("Profiles", "Profile", { ...link, handle: text("Handle") }),
+        nav: list("Main menu", "Link", link),
+        "footer.links": list("Footer", "Link", link),
+        music: list("Record", "Side", {
+          side: { type: "select", label: "Side", required: true, options: ["A", "B"] },
+          title: text("Title", { required: true }),
+          note: text("Note"),
+          src: text("File", { required: true, description: "In public, for example /music/waltz.m4a" }),
+        }),
+        stack: list("Tools", "Tool", {
+          name: text("Name", { required: true }),
+          group: text("Group", { required: true }),
+        }),
       },
     },
   },

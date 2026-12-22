@@ -15,7 +15,7 @@ import {
 interface Place {
   id: string;
   title: string;
-  meta: string;
+  caption: string;
   text: string;
 }
 
@@ -57,9 +57,9 @@ export async function getPieces(): Promise<Piece[]> {
       href: `/gallery/${project.slug}`,
     });
   }
-  for (const place of objectList<Place>(copy, "places")) {
+  for (const { caption, ...place } of objectList<Place>(copy, "places")) {
     const hook = PLACE_HOOKS[place.id];
-    if (hook) pieces.push({ ...hung(hook), ...place, kind: "place", href: `/gallery#${place.id}` });
+    if (hook) pieces.push({ ...hung(hook), ...place, meta: caption, kind: "place", href: `/gallery#${place.id}` });
   }
   return pieces;
 }

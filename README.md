@@ -18,6 +18,7 @@ npm run dev      # http://localhost:3000
 | `npm run lint:colors` | Fails on any colour authored outside `theme.css` |
 | `npm run tokens` | Regenerates the TS token mirror from `theme.css` |
 | `npx copy-ink check` | Validates the content tree |
+| `npx copy-ink types` | Regenerates the content types. `typecheck` runs it first |
 
 ## Colour
 
@@ -65,14 +66,13 @@ content/
 posts/*.mdx                 blog posts, deliberately outside content/
 ```
 
-Signing in at `/admin` with GitHub makes the copy editable in place, and the
-changes commit back to the repo. The editor code is never sent to a visitor.
+Signing in at `/admin` with GitHub opens copy-ink's studio, where every page,
+list and project can be edited. Publishing commits back to the repo. The editor
+code is never sent to a visitor. Lists are described under `pages` in
+`copy-ink.config.ts`.
 
 Each page YAML carries a `meta:` block that drives its `<title>`, description
 and Open Graph card through `metadataForScope()` in `src/lib/seo.ts`.
-
-`autoMetadata` is off deliberately. There is a comment explaining why in
-`copy-ink.config.ts`.
 
 ### Why the blog is not in copy-ink
 
