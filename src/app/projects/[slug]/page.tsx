@@ -8,7 +8,7 @@ import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/motion/Reveal";
 import { field, stringList } from "@/lib/content";
 import { breadcrumbSchema, creativeWorkSchema } from "@/lib/jsonld";
-import { getPieces, projectMeta } from "@/lib/pieces";
+import { projectMeta } from "@/lib/pieces";
 import { absoluteUrl } from "@/lib/site";
 
 type Params = Promise<{ slug: string }>;
@@ -49,9 +49,6 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const { slug } = await params;
   const project = await getItem("projects", slug);
   if (!project) notFound();
-
-  const others = (await getPieces()).filter((piece) => piece.kind === "project");
-  const next = others[(others.findIndex((piece) => piece.id === slug) + 1) % others.length];
 
   const tags = stringList(project, "tags");
   const liveUrl = field(project, "liveUrl");
@@ -113,16 +110,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
               {tags.length ? <p>Made with: {tags.join(", ")}</p> : null}
             </div>
 
-            {next && next.id !== slug ? (
-              <Link href={next.href} className="onward" data-block>
-                <span className="note">The next picture</span>
-                <span className="onwardtitle">
-                  {next.title} <i aria-hidden>→</i>
-                </span>
-              </Link>
-            ) : null}
-
-            <p className="mt-10">
+            <p className="mt-12">
               <Link href="/projects" className="pen">
                 Back to the gallery
               </Link>

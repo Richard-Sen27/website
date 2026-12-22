@@ -8,8 +8,6 @@ hero:
   lead: >-
     A software engineer in Vienna who cares about the details, including the
     ones you only notice when they are missing.
-  # Beside the name of what he wears. The lamp goes out and he changes.
-  change: "Change"
 
 about:
   heading: "A little about me"

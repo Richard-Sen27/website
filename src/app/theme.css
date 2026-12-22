@@ -71,15 +71,7 @@
   --palette-tie-10: rgb(207 174 106 / 0.1);
   --palette-tie-35: rgb(207 174 106 / 0.35);
   --palette-tie-00: rgb(207 174 106 / 0);
-  /* Medals: light, body and engraving of each metal. */
-  --palette-gold-light: rgb(247 226 170);
-  --palette-gold-deep: rgb(134 95 36);
-  --palette-silver-light: rgb(240 242 238);
-  --palette-silver: rgb(172 179 175);
-  --palette-silver-deep: rgb(92 100 97);
-  --palette-bronze-light: rgb(232 184 142);
-  --palette-bronze: rgb(172 112 70);
-  --palette-bronze-deep: rgb(98 56 30);
+  /* The lamp on gilt and varnish. */
   --palette-gleam: rgb(255 240 205 / 0.26);
 
   --palette-transparent: rgb(0 0 0 / 0);
@@ -148,15 +140,7 @@
   --canvas-from: var(--palette-canvas-light);
   --canvas-to: var(--palette-canvas-dark);
 
-  /* Medals, and the gleam of the lamp on gilt and varnish */
-  --gold-light: var(--palette-gold-light);
-  --gold-deep: var(--palette-gold-deep);
-  --silver-light: var(--palette-silver-light);
-  --silver: var(--palette-silver);
-  --silver-deep: var(--palette-silver-deep);
-  --bronze-light: var(--palette-bronze-light);
-  --bronze: var(--palette-bronze);
-  --bronze-deep: var(--palette-bronze-deep);
+  /* The gleam of the lamp on gilt and varnish */
   --gleam: var(--palette-gleam);
 
   /* The record */

@@ -48,7 +48,8 @@ export default function CardScene({
 
     // The card comes out of his coat, into the light and the visitor's hand.
     const fly = smooth(0.12, 0.72, t);
-    card.style.visibility = fly > 0.002 ? "visible" : "hidden";
+    card.inert = fly <= 0.002;
+    if (card.inert) card.style.opacity = "0";
     if (fly > 0.002) {
       const [eye, foot, height] = (small && BEATS[3].small?.spot) || BEATS[3].spot;
       const x0 = eye * W + height * H * 0.035;
@@ -59,7 +60,7 @@ export default function CardScene({
       // The buttons stay close under the card, whatever size it is.
       actions.current.style.top = small ? "" : `${H * 0.585 + 120 * full + H * 0.045}px`;
       const x = mix(x0, small ? W / 2 : W * 0.68, fly) - 210;
-      const top = mix(y0, H * (small ? 0.58 : 0.585), fly) - 120 - Math.max(0, y - marks[4]);
+      const top = mix(y0, H * (small ? 0.46 : 0.585), fly) - 120 - Math.max(0, y - marks[4]);
       card.style.transform = `translate(${x}px,${top}px) scale(${mix(0.1, full, fly)}) rotate(${mix(-9, 0, fly)}deg)`;
       card.style.opacity = String(smooth(0, 0.22, fly));
     }
@@ -85,7 +86,7 @@ export default function CardScene({
           </button>
         </div>
       </div>
-      <div ref={flight} className="cardflight">
+      <div ref={flight} className="cardflight" inert>
         <CallingCard details={details} turned={turned} onTurn={() => setTurned(!turned)} />
       </div>
     </section>

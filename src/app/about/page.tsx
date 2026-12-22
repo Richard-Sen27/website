@@ -63,7 +63,9 @@ export default async function AboutPage() {
       <section id="opening" className="beside after-bust" data-side="right">
         <Reveal delay={250}>
           <h1>{copy.get("hero.headline")}</h1>
-          <p className="mt-7">{copy.get("hero.intro")}</p>
+          <div className="initial mt-7">
+            <p>{copy.get("hero.intro")}</p>
+          </div>
         </Reveal>
       </section>
 
@@ -125,16 +127,14 @@ export default async function AboutPage() {
           <Reveal>
             <h2 className="text-center">{copy.get("awards.heading")}</h2>
           </Reveal>
-          <Reveal>
+          <Reveal className="honours">
             <ul className="programme">
               {awards.map((award) => (
                 <li key={award.date + award.title}>
                   <Medal place={award.place} />
                   <div>
-                  <p className="leader">
-                    <strong>{award.title}</strong> <i aria-hidden />
-                    <span>{PLACES[award.place] ?? award.place}</span>
-                  </p>
+                    <p className="place">{PLACES[award.place] ?? award.place}</p>
+                    <h3>{award.title}</h3>
                   <p className="note">
                     {award.date}, {award.org}
                   </p>

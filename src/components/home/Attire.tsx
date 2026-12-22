@@ -2,7 +2,7 @@
 
 import { change, layOut, OUTFITS, useWorn } from "@/components/stage/wardrobe";
 
-/** What the host has on, and the offer to see him in something else. */
+/** Not on the page at the moment. What the host has on, and the offer to see him in something else. */
 export default function Attire({ label }: { label: string }) {
   const worn = useWorn();
   return (
