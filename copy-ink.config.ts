@@ -38,8 +38,9 @@ export default defineConfig({
     allowlist: ["Richard-Sen27"],
   },
 
+  // In development edits go straight to the working tree, with no GitHub App needed.
   backend: {
-    type: "github",
+    type: process.env.NODE_ENV === "production" ? "github" : "local",
     repo: "Richard-Sen27/website",
     branch: "main",
   },
@@ -107,22 +108,22 @@ export default defineConfig({
           body: text("Text", { multiline: true }),
         }),
         "experience.items": list("Jobs", "Job", {
-          period: text("Period", { required: true }),
           title: text("Title", { required: true }),
+          period: text("Period", { required: true }),
           org: text("Company", { required: true }),
           painting,
           body: text("Text", { multiline: true }),
         }),
         "education.items": list("Education", "School", {
-          period: text("Period", { required: true }),
           title: text("Degree", { required: true }),
+          period: text("Period", { required: true }),
           org: text("School", { required: true }),
           body: text("Text", { multiline: true }),
         }),
         "awards.items": list("Awards", "Award", {
+          title: text("Title", { required: true }),
           date: text("Date", { required: true }),
           place: { type: "select", label: "Place", required: true, options: ["1st", "2nd", "3rd", "Award"] },
-          title: text("Title", { required: true }),
           org: text("Held by"),
           note: text("Note", { multiline: true }),
         }),

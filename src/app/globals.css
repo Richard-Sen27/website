@@ -211,6 +211,12 @@
     transition-duration: 0.45s;
   }
 
+  /* The editor's studio takes the whole window. It lies inside main, which is
+   * below the header and the record, so those make way for it. */
+  body:has([data-copy-ink-admin]) :is(#stage, #host, .masthead, .masthead *, .veil, .sitefoot, .player, .player *) {
+    visibility: hidden;
+  }
+
   /* ---- Pages come and go -------------------------------------------- */
   @keyframes appear {
     from {
