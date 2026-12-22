@@ -7,7 +7,7 @@ import { mix, smooth, stage } from "@/components/stage/engine";
 import { useScrollScene, type Beat } from "@/components/stage/useScrollScene";
 
 const BEATS: Beat[] = [
-  { at: "#hello", align: "top", light: [0.5, 0.42, 0.74, 1], spot: [0.5, 0.955, 1], small: { light: [0.5, 0.5, 0.55, 1], spot: [0.5, 0.795, 0.56] } },
+  { at: "#hello", align: "top", light: [0.5, 0.42, 0.74, 1], spot: [0.5, 0.955, 1], small: { light: [0.5, 0.5, 0.55, 1], spot: [0.5, 0.795, 0.56], under: "#hello h1" } },
   { at: "#about", align: "center", light: [0.27, 0.4, 0.8, 1], spot: [0.24, 1.17, 1.3], small: { align: "top", rides: true, cut: "waist", light: [0.5, 0.35, 0.6, 1], spot: [0.5, 0.97, 1.02] } },
   { at: "#glimpse", align: "center", light: [0.42, 0.55, 1, 0.85], spot: [0.87, 0.955, 0.92], small: { cut: "foot", light: [0.45, 0.55, 0.75, 0.7], spot: [1.7, 0.97, 1.02] } },
   { at: "#card", align: "top", light: [0.4, 0.45, 0.9, 0.95], spot: [0.27, 0.985, 1.06], small: { cut: "foot", light: [0.5, 0.35, 0.6, 1], spot: [0.5, 1.12, 1.12] } },
