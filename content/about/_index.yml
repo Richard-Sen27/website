@@ -1,53 +1,53 @@
 meta:
   title: "About"
-  description: "Richard Senger, software engineer in Vienna. Computer Science student at TU Munich, with nine podium places at hackathons and competitions, five of them first."
+  description: "Richard Senger, software engineer in Vienna. Computer Science student at TU Munich, with nine podium places at competitions, five of them first."
 
 hero:
   headline: "I am Richard Senger, a software engineer in Vienna."
   intro: >-
     I build full-stack products and applied AI systems. Most of what I have
-    shipped started out as somebody doing a job by hand: checking schematics
-    against equipment lists, typing criminal records into spreadsheets, chasing
-    compliance documents around a company. Then it became software that does
-    the job instead.
+    shipped began with somebody doing a job by hand: checking schematics against
+    equipment lists, typing criminal records into spreadsheets, chasing
+    compliance documents around a company. I write the software that takes it
+    off their desk.
 
 bio:
   heading: "How I work"
   body: >-
-    The interesting part of a project is usually not the framework. It is
-    working out how an ERP should model military logistics, or how a routing
+    The interesting part of a project is usually a question the documentation
+    cannot answer: how an ERP should model military logistics, how a routing
     engine should score a path against wind and current, or what a compliance
-    document is really claiming about the data behind it. Get that wrong and no
-    amount of frontend polish helps.
+    document is really claiming about the data behind it. Get that wrong and
+    even a very good button will not save you.
 
 
-    A lot of my experience comes from hackathons, which teach you to decide
-    quickly what does not need to be built. That habit is useful well beyond a
-    weekend deadline. The rest comes from client and internal work, where you
-    have more time but the code has to keep working after you hand it over.
+    Hackathons taught me to decide quickly what does not need to be built, a
+    habit that is just as useful in calmer weeks. Client and internal work
+    allows more time, and in return the code has to keep running long after I
+    have handed it over.
 
 
     I tend to reach for boring, well understood tools and spend the time I save
-    on whatever is specific to the problem. Smaller and finished beats bigger
-    and nearly there.
+    on whatever is peculiar to the problem. I would rather finish something
+    small than nearly finish something large.
 
 pillars:
   heading: "What I do"
   items:
     - title: "Full-stack product engineering"
       body: >-
-        Schema design, API surface and the frontend on top. I am comfortable
-        owning a feature from migration through to deployment, and turning a
-        product requirement into a spec someone else can build from.
+        The schema, the API and the frontend on top. I can take a feature from
+        the first migration to deployment, or turn a product requirement into a
+        spec that somebody else can build from without having to guess.
     - title: "Applied AI and machine learning"
       body: >-
-        Agentic architectures, custom OCR pipelines and route optimisation under
-        real environmental constraints. Python, PyTorch, and local models when
-        the data is not allowed to leave the building.
+        Agent systems, custom OCR pipelines, and route optimisation for ships
+        that have to reckon with the weather. Python, PyTorch, and local models
+        when the data is not allowed to leave the building.
     - title: "DevOps and infrastructure"
       body: >-
-        CI/CD, containerisation and self-hosted deployment. I moved a company
-        off SVN onto GitLab and built the pipelines that replaced it.
+        CI/CD, containers and self-hosted deployment. Done well, nobody ever has
+        a reason to mention it.
 
 experience:
   heading: "Where I have been"
@@ -57,28 +57,29 @@ experience:
       org: "Lodo Technologies, London"
       painting: "london"
       body: >-
-        I designed and built agentic architectures and AI agent systems, and
-        turned product requirements into technical specifications and roadmaps.
-        I also led the market research, which meant planning and running user
-        interviews to check that the product was going somewhere useful, and
-        looked after DevOps, infrastructure and the CI/CD pipelines.
+        I designed and built AI agent systems, and turned product requirements
+        into technical specifications and roadmaps. I also led the market
+        research, planning and running user interviews to check that the product
+        was going somewhere useful, and looked after DevOps, infrastructure and
+        the CI/CD pipelines.
     - period: "Nov 2024 - Present"
       title: "Software Engineer"
       org: "Art for Art Theaterservice, Vienna"
       painting: "theatre"
       body: >-
-        Setting up DevOps infrastructure and building a web client to gradually
-        replace the legacy Java one. I migrated the company from SVN to GitLab
-        and built the pipelines around it. Java, Docker, Next.js, React, Node.
+        I am building the web client that is gradually replacing the legacy Java
+        one, and setting up the DevOps infrastructure. I also moved the company
+        from SVN to GitLab and built the pipelines around it. Java, Docker,
+        Next.js, React, Node.
     - period: "Aug 2024"
       title: "Software Engineering Intern"
       org: "Art for Art Theaterservice GmbH, Vienna"
       body: >-
-        Joined the internal dev team to work on prototypes and internal tooling.
-        I built a working web based school schedule prototype for the Ballet
-        Academy in Next.js against their existing backend, and extended their
-        BIRT report templates. I presented the results to the VP of Engineering
-        and the changes went to production before the internship ended.
+        Prototypes and tools with the internal dev team. I built a working web
+        based school schedule prototype for the Ballet Academy in Next.js,
+        against their existing backend, and extended their BIRT report
+        templates. I presented the results to the VP of Engineering, and the
+        changes were in production before the internship ended.
     - period: "Aug 2023"
       title: "Web Development Intern"
       org: "DK Dynamics GmbH, Vienna"
@@ -140,7 +141,7 @@ awards:
       title: "Austrian National AI Championship (BWKI 2024)"
       org: "Austrian Society for Artificial Intelligence"
       note: >-
-        For NavigAI-tor, which works out kite assisted container ship routes
+        For NavigAI-tor, which plots routes for kite-assisted container ships
         from wave, wind and current data.
     - date: "Nov 2024"
       place: "Award"
@@ -175,16 +176,14 @@ asides:
       body: >-
         I rebuilt the website of the Volkstanzverband Burgenland so its committee
         could publish without me. They then elected me webmaster.
-      link:
-        label: "How that went"
-        href: "/gallery/volkstanzverband-burgenland"
+      linkLabel: "How that went"
+      linkHref: "/gallery/volkstanzverband-burgenland"
     - title: "I wrote the tool this page is edited with"
       body: >-
         The words here live in a small content system of my own, copy-ink. It is
-        open source, and other people can use it too.
-      link:
-        label: "About copy-ink"
-        href: "/gallery/copy-ink"
+        open source, so you are welcome to it as well.
+      linkLabel: "About copy-ink"
+      linkHref: "/gallery/copy-ink"
     - title: "I check the books"
       body: >-
         I am an auditor of the Austrian Excellence Society and go through its

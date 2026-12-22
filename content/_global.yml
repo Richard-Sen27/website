@@ -40,8 +40,6 @@ music:
     note: "Chopin, played by Aya Higuchi"
     src: "/music/chopin-waltz-a-minor.m4a"
 
-# copy-ink has no repeatable field type yet, so this is a plain YAML sequence.
-# It is readable via raw() but not inline-editable.
 stack:
   - name: "TypeScript"
     group: "Languages"

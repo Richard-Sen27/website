@@ -1,8 +1,8 @@
 title: "Military Logistics ERP"
 summary: >-
-  ERP system for military logistics, built for the German startup Scipio
-  Networks GmbH as our diploma project. Next.js frontend, Java services,
-  PostgreSQL. Team of five.
+  An ERP system for military logistics, built by a team of five for the German
+  startup Scipio Networks GmbH as our diploma project. Next.js in front, Java
+  services and PostgreSQL behind.
 category: "Web platforms"
 year: "2026"
 role: "Full-stack engineer"
@@ -21,20 +21,19 @@ tags:
 
 problem: |
   Military logistics runs on inventory that has to be correct, auditable and
-  traceable across units. With no system that owns the record, stock levels come
-  down to trust rather than fact, and the audit trail only goes back as far as
-  someone happened to write things down.
+  traceable across units. With no system that owns the record, a stock level is
+  a matter of trust, and the audit trail goes back exactly as far as someone
+  happened to write things down.
 
 approach: |
   We modelled the domain first and let the interface follow from it. Java
   services own the transactional core, PostgreSQL holds the ledger, and a
-  Next.js frontend renders role scoped views on top. Everything is
+  Next.js frontend shows each role its own view of it. Everything is
   containerised.
 
-  Built over the diploma year by a team of five, working with Scipio Networks
-  GmbH, who brought the domain requirements.
+  We built it over the diploma year with Scipio Networks GmbH, who brought the
+  domain requirements.
 
 outcome: |
-  Delivered as our diploma project at HTL Spengergasse. My thesis, "Comparison
-  of Next.js to other leading frontend frameworks", came out of the framework
-  decision we made at the start of this build.
+  Delivered as our diploma project at HTL Spengergasse. Choosing a frontend
+  framework at the start also left me with the subject of my thesis.

@@ -5,8 +5,8 @@ meta:
 hero:
   headline: "Notes"
   intro: >-
-    Notes about engineering decisions, things that broke, and what I would do
-    differently. Occasional rather than regular.
+    On engineering decisions, things that broke, and what I would do
+    differently. Published occasionally.
 
 emptyState: "Nothing published yet. The first post is being written."
 subscribe:

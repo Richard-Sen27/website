@@ -109,10 +109,6 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
     let closest = 0;
     let zoom = 1;
     let scrolled = 0;
-    /** Height of the window as the wall sees it. On phones the address bar comes and
-     * goes: an open picture takes no notice, and the wall follows gently. */
-    let tall = 0;
-    let across = 0;
     /** 1 when the picture comes back from out of sight: then it is already moving. */
     let drop = 0;
     let first = true;
@@ -129,14 +125,9 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
     const ys = pieces.map((piece) => piece.y);
     const bounds = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
 
-    const release = stage.set(({ W, H: height, dt, small, calm, k }) => {
+    const release = stage.set(({ W, H, dt, small, calm, k }) => {
       const { open } = live.current;
       const turning = document.documentElement.classList.contains("turning");
-      if (!small || calm || !tall || across !== W) tall = height;
-      else if (!open) tall = Math.abs(height - tall) < 0.3 ? height : mix(tall, height, k(0.07));
-      across = W;
-      wall.style.setProperty("--tall", `${tall}px`);
-      const H = tall;
       zoom = clamp(Math.min(W / 1440, H / 800), small ? 0.66 : 0.7, 1.35);
 
       if (open !== was) {
@@ -291,10 +282,10 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       vignette.current?.style.setProperty("--lx", `${view.x}%`);
       vignette.current?.style.setProperty("--ly", `${(view.y / 100) * H}px`);
       return {
-        light: [view.x / 100, ((view.y / 100) * H) / height, Math.max(H * 0.72, W * 0.42) / Math.max(height, W * 0.55), 0.95],
+        light: [view.x / 100, view.y / 100, Math.max(H * 0.72, W * 0.42) / Math.max(H, W * 0.55), 0.95],
         spot: null,
         // The cloth moves at the pace of the pictures in the middle.
-        pan: [cam.x * zoom * grow * closer, cam.y * zoom * grow * closer - down + (height - H) / 2],
+        pan: [cam.x * zoom * grow * closer, cam.y * zoom * grow * closer - down],
         zoom: zoom * closer,
       };
     });

@@ -1,8 +1,8 @@
 title: "Criminal Records OCR"
 summary: >-
-  Desktop application built with the Austrian Interior Ministry's innovation
-  unit that extracts data from large volumes of criminal records and aggregates
-  it into a structured spreadsheet.
+  A desktop application, built with the Austrian Interior Ministry's innovation
+  unit, that reads large volumes of criminal records and gathers the data into a
+  structured spreadsheet.
 category: "AI & ML"
 year: "2024"
 role: "Engineer"
@@ -16,10 +16,9 @@ tags:
   - "Desktop"
 
 problem: |
-  Analysis work was starting from stacks of paper records. Getting anything out
-  of them meant someone reading each one and typing the fields into a
-  spreadsheet. That is slow, and any typo becomes invisible the moment it is in
-  the sheet.
+  The analysis began with stacks of paper records. Getting anything out of them
+  meant someone reading each one and typing the fields into a spreadsheet. That
+  is slow, and any typo becomes invisible the moment it is in the sheet.
 
 approach: |
   It had to be a desktop application rather than a web service, because the
