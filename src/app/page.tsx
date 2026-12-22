@@ -69,7 +69,7 @@ export default async function HomePage() {
           <h2 className="mb-7">{copy.get("work.heading")}</h2>
           <p>{copy.get("work.body")}</p>
           <p className="mt-5">
-            <Link href="/projects" className="pen">
+            <Link href="/gallery" className="pen">
               {copy.get("work.cta")}
             </Link>
           </p>

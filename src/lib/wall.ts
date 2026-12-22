@@ -37,7 +37,7 @@ export const PROJECT_HOOKS: Record<string, Hook> = {
   "kate-ushakova": { art: "camera", x: 894, y: -478, w: 200, ar: 1, f: "ebony" },
 };
 
-/** Paintings for the places listed in content/projects/_index.yml, by id. */
+/** Paintings for the places listed in content/gallery/_index.yml, by id. */
 export const PLACE_HOOKS: Record<string, Hook> = {
   theatre: { art: "theatre", x: 0, y: 497, w: 300, ar: 900 / 640, f: "fluted" },
   prague: { art: "prague", x: 786, y: -100, w: 170, ar: 620 / 760, f: "slim" },

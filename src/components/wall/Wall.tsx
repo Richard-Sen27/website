@@ -33,7 +33,7 @@ const gentle = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 /**
  * The wall. Pictures can be reached in any direction, by dragging, scrolling or
  * the arrow keys, and grow as they come to the centre. It sits in the layout of
- * /projects, so opening a project moves its picture aside while the page with
+ * /gallery, so opening a project moves its picture aside while the page with
  * its account arrives next to it.
  */
 export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy }) {
@@ -74,7 +74,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
   }, [open, listed]);
 
   const openPlace = useCallback((id: string | null) => {
-    window.history.pushState(null, "", id ? `/projects#${id}` : "/projects");
+    window.history.pushState(null, "", id ? `/gallery#${id}` : "/gallery");
     setPlaceId(id);
   }, []);
 
@@ -496,7 +496,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
         </button>
       </div>
 
-      {slug ? <Link ref={back} href="/projects" hidden tabIndex={-1} aria-hidden /> : null}
+      {slug ? <Link ref={back} href="/gallery" hidden tabIndex={-1} aria-hidden /> : null}
       {told ? (
         <article key={told.id} className="casefile" data-gone={!place || undefined}>
           <Reveal delay={450}>

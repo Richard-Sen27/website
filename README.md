@@ -60,7 +60,7 @@ content/
   _global.yml               site name, socials, nav, footer, stack
   _index.yml                -> /
   about/_index.yml          -> /about
-  projects/_index.yml       -> /projects
+  gallery/_index.yml        -> /gallery
   _collections/projects/    one YAML file per project
 posts/*.mdx                 blog posts, deliberately outside content/
 ```

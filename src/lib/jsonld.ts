@@ -101,7 +101,7 @@ export function creativeWorkSchema(options: {
     "@type": "CreativeWork",
     name: options.name,
     description: options.description,
-    url: absoluteUrl(`/projects/${options.slug}`),
+    url: absoluteUrl(`/gallery/${options.slug}`),
     dateCreated: options.year,
     keywords: options.keywords.join(", "),
     creator: { "@type": "Person", "@id": PERSON, name: site.name, url: absoluteUrl("/") },
