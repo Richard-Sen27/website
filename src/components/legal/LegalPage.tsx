@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Copy } from "copy-ink";
 import type { CopyReader } from "copy-ink/server";
 
 import Reveal from "@/components/motion/Reveal";
@@ -13,24 +14,24 @@ export { Paragraphs };
  */
 export default function LegalPage({
   copy,
+  scope,
   children,
 }: {
   copy: CopyReader;
+  scope: string;
   children: ReactNode;
 }) {
-  const updated = copy.has("hero.updated") ? copy.get("hero.updated") : "";
-
   return (
     <div className="container-prose">
       <Quiet />
       <Reveal className="flex flex-col gap-5">
-        <p className="note">{copy.get("hero.eyebrow")}</p>
-        <h1>{copy.get("hero.headline")}</h1>
+        <p className="note"><Copy field="hero.eyebrow" scope={scope} /></p>
+        <h1><Copy field="hero.headline" scope={scope} /></h1>
         <p>
-          {copy.get("hero.intro")}
+          <Copy field="hero.intro" scope={scope} />
         </p>
-        {updated ? (
-          <p className="note">Last updated: {updated}</p>
+        {copy.has("hero.updated") ? (
+          <p className="note">Last updated: <Copy field="hero.updated" scope={scope} /></p>
         ) : null}
       </Reveal>
 

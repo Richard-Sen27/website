@@ -35,7 +35,7 @@ export default async function PrivacyPage() {
         ])}
       />
 
-      <LegalPage copy={copy}>
+      <LegalPage copy={copy} scope={SCOPE}>
         <LegalSection heading={copy.get("controller.heading")}>
           <Paragraphs text={copy.get("controller.body")} />
           <DetailList

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCopy } from "copy-ink/server";
+import { Copy } from "copy-ink";
 
 import JsonLd from "@/components/JsonLd";
 import Reveal from "@/components/motion/Reveal";
 import { AboutScene } from "@/components/stage/Scenes";
 import Medal from "@/components/ui/Medal";
-import Paragraphs from "@/components/ui/Paragraphs";
 import Framed from "@/components/wall/Framed";
-import { getGlobal, objectList, type Award, type StackEntry } from "@/lib/content";
+import { getGlobal, objectList, type StackEntry } from "@/lib/content";
 import { breadcrumbSchema, profileSchema } from "@/lib/jsonld";
 import { person } from "@/lib/person";
 import { metadataForScope } from "@/lib/seo";
@@ -20,16 +19,9 @@ interface Entry {
   period: string;
   title: string;
   org: string;
-  body: string;
+  body?: string;
   /** Id of a painting from the wall to hang beside the entry. */
   painting?: string;
-}
-
-interface Aside {
-  title: string;
-  body: string;
-  linkLabel?: string;
-  linkHref?: string;
 }
 
 export function generateMetadata(): Promise<Metadata> {
@@ -37,13 +29,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [copy, global, schema] = await Promise.all([getCopy({ scope: SCOPE }), getGlobal(), person()]);
-
-  const pillars = objectList<{ title: string; body: string }>(copy, "pillars.items");
-  const experience = objectList<Entry>(copy, "experience.items");
-  const education = objectList<Entry>(copy, "education.items");
-  const awards = objectList<Award>(copy, "awards.items");
-  const asides = objectList<Aside>(copy, "asides.items");
+  const [global, schema] = await Promise.all([getGlobal(), person()]);
 
   const tools = new Map<string, string[]>();
   for (const { group, name } of objectList<StackEntry>(global, "stack")) {
@@ -51,7 +37,7 @@ export default async function AboutPage() {
   }
 
   return (
-    <>
+    <Copy.Page scope="about">
       <AboutScene />
       <JsonLd schema={profileSchema(schema)} />
       <JsonLd
@@ -63,18 +49,18 @@ export default async function AboutPage() {
 
       <section id="opening" className="beside after-bust" data-side="right">
         <Reveal delay={250}>
-          <h1>{copy.get("hero.headline")}</h1>
+          <h1><Copy field="hero.headline" /></h1>
           <div className="initial mt-7">
-            <p>{copy.get("hero.intro")}</p>
+            <p><Copy field="hero.intro" /></p>
           </div>
         </Reveal>
       </section>
 
       <section id="method" className="beside md:min-h-[130vh]" data-side="left">
         <Reveal>
-          <h2 className="mb-7">{copy.get("bio.heading")}</h2>
+          <h2 className="mb-7"><Copy field="bio.heading" /></h2>
           <div className="initial space-y-5">
-            <Paragraphs text={copy.get("bio.body")} />
+            <Copy.Rich field="bio.body" />
           </div>
         </Reveal>
       </section>
@@ -82,95 +68,105 @@ export default async function AboutPage() {
       <div id="record">
         <section className="folio" data-set="left">
           <Reveal>
-            <h2>{copy.get("pillars.heading")}</h2>
+            <h2><Copy field="pillars.heading" /></h2>
           </Reveal>
-          <div className="runin space-y-7">
-            {pillars.map((pillar) => (
-              <Reveal key={pillar.title}>
-                <div data-block>
-                <h3>{pillar.title}.</h3>
-                <p>{pillar.body}</p>
-                </div>
-              </Reveal>
-            ))}
+          <div className="runin grid grid-cols-1 gap-7">
+            <Copy.Each field="pillars.items">
+              {(pillar) => (
+                <Reveal>
+                  <div data-block>
+                  <h3>{pillar.title}.</h3>
+                  <p>{pillar.body}</p>
+                  </div>
+                </Reveal>
+              )}
+            </Copy.Each>
           </div>
         </section>
 
         <section className="folio" data-set="right">
           <Reveal>
-            <h2>{copy.get("education.heading")}</h2>
+            <h2><Copy field="education.heading" /></h2>
           </Reveal>
-          <div className="space-y-9">
-            {education.map((entry) => (
-              <Reveal key={entry.period + entry.org}>
-                <h3>{entry.title}</h3>
-                <p className="note mt-1">
-                  {entry.org}, {entry.period}
-                </p>
-                {entry.body ? <p className="mt-3">{entry.body}</p> : null}
-              </Reveal>
-            ))}
+          <div className="grid grid-cols-1 gap-9">
+            <Copy.Each field="education.items">
+              {(entry) => (
+                <Reveal>
+                  <h3>{entry.title}</h3>
+                  <p className="note mt-1">
+                    {entry.org}, {entry.period}
+                  </p>
+                  {entry.body ? <p className="mt-3">{entry.body}</p> : null}
+                </Reveal>
+              )}
+            </Copy.Each>
           </div>
         </section>
 
         <section className="folio" data-set="middle">
           <Reveal>
-            <h2 className="text-center">{copy.get("experience.heading")}</h2>
+            <h2 className="text-center"><Copy field="experience.heading" /></h2>
           </Reveal>
           <div className="journey">
-            {experience.map((entry, i) => (
-              <Stop key={entry.period + entry.org} entry={entry} flip={i % 2 === 1} />
-            ))}
+            <Copy.Each field="experience.items">
+              {(entry, i) => (
+                <Stop entry={entry} flip={i % 2 === 1} />
+              )}
+            </Copy.Each>
           </div>
         </section>
 
         <section className="folio" data-set="middle">
           <Reveal>
-            <h2 className="text-center">{copy.get("awards.heading")}</h2>
+            <h2 className="text-center"><Copy field="awards.heading" /></h2>
           </Reveal>
           <Reveal className="honours">
             <ul className="programme">
-              {awards.map((award) => (
-                <li key={award.date + award.title}>
-                  <Medal place={award.place} />
-                  <div>
-                    <p className="place">{PLACES[award.place] ?? award.place}</p>
-                    <h3>{award.title}</h3>
-                  <p className="note">
-                    {award.date}, {award.org}
-                  </p>
-                  {award.note ? <p className="mt-1">{award.note}</p> : null}
-                  </div>
-                </li>
-              ))}
+              <Copy.Each field="awards.items">
+                {(award) => (
+                  <li>
+                    <Medal place={award.place} />
+                    <div>
+                      <p className="place">{PLACES[award.place] ?? award.place}</p>
+                      <h3>{award.title}</h3>
+                    <p className="note">
+                      {award.date}, {award.org}
+                    </p>
+                    {award.note ? <p className="mt-1">{award.note}</p> : null}
+                    </div>
+                  </li>
+                )}
+              </Copy.Each>
             </ul>
           </Reveal>
         </section>
 
         <section className="folio" data-set="right">
           <Reveal>
-            <h2>{copy.get("asides.heading")}</h2>
+            <h2><Copy field="asides.heading" /></h2>
           </Reveal>
-          <div className="space-y-9">
-            {asides.map((aside) => (
-              <Reveal key={aside.title}>
-                <h3>{aside.title}</h3>
-                <p className="mt-2">
-                  {aside.body}{" "}
-                  {aside.linkLabel && aside.linkHref ? (
-                    <Link href={aside.linkHref} className="pen">
-                      {aside.linkLabel}
-                    </Link>
-                  ) : null}
-                </p>
-              </Reveal>
-            ))}
+          <div className="grid grid-cols-1 gap-9">
+            <Copy.Each field="asides.items">
+              {(aside) => (
+                <Reveal>
+                  <h3>{aside.title}</h3>
+                  <p className="mt-2">
+                    {aside.body}{" "}
+                    {aside.linkLabel && aside.linkHref ? (
+                      <Link href={aside.linkHref} className="pen">
+                        {aside.linkLabel}
+                      </Link>
+                    ) : null}
+                  </p>
+                </Reveal>
+              )}
+            </Copy.Each>
           </div>
         </section>
 
         <section className="folio" data-set="left">
           <Reveal>
-            <h2>{copy.get("stack.heading")}</h2>
+            <h2><Copy field="stack.heading" /></h2>
           </Reveal>
           <Reveal className="runin space-y-3">
             {[...tools].map(([group, names]) => (
@@ -185,19 +181,19 @@ export default async function AboutPage() {
 
       <section id="farewell" className="beside" data-side="right">
         <Reveal>
-          <h2>{copy.get("farewell.heading")}</h2>
-          <p className="mt-5">{copy.get("farewell.body")}</p>
+          <h2><Copy field="farewell.heading" /></h2>
+          <p className="mt-5"><Copy field="farewell.body" /></p>
           <p className="mt-7 flex flex-wrap gap-x-8 gap-y-3">
             <Link href="/contact" className="pen">
-              {copy.get("farewell.card")}
+              <Copy field="farewell.card" />
             </Link>
             <Link href="/gallery" className="pen">
-              {copy.get("farewell.wall")}
+              <Copy field="farewell.wall" />
             </Link>
           </p>
         </Reveal>
       </section>
-    </>
+    </Copy.Page>
   );
 }
 

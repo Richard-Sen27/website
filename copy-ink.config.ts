@@ -99,10 +99,11 @@ export default defineConfig({
 
   // Only what the editor could not guess from the content: names, and the lists.
   pages: {
-    "": { label: "Home" },
+    "": { label: "Home", fields: { "about.body": { type: "richtext", label: "Text" } } },
     about: {
       label: "About",
       fields: {
+        "bio.body": { type: "richtext", label: "Text" },
         "pillars.items": list("What I do", "Skill", {
           title: text("Title", { required: true }),
           body: text("Text", { multiline: true }),

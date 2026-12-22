@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Divider } from "@/components/ui/Flourish";
 import Reveal from "@/components/motion/Reveal";
@@ -11,8 +11,8 @@ import { CARVING, type Piece } from "@/lib/wall";
 import Framed from "./Framed";
 
 export interface WallCopy {
-  listLabel: string;
-  wallLabel: string;
+  listLabel: ReactNode;
+  wallLabel: ReactNode;
 }
 
 /** Frames it takes to step up to a picture, or back from it. */

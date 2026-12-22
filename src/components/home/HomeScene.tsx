@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import CallingCard, { saveContact, type CardDetails } from "@/components/card/CallingCard";
 import { mix, smooth, stage } from "@/components/stage/engine";
@@ -20,7 +20,7 @@ export default function CardScene({
   copy,
 }: {
   details: CardDetails;
-  copy: { heading: string; body: string; turn: string; save: string };
+  copy: { heading: ReactNode; body: ReactNode; turn: ReactNode; save: ReactNode };
 }) {
   const flight = useRef<HTMLDivElement>(null);
   const note = useRef<HTMLDivElement>(null);

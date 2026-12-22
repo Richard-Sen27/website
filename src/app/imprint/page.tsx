@@ -28,7 +28,7 @@ export default async function ImprintPage() {
         ])}
       />
 
-      <LegalPage copy={copy}>
+      <LegalPage copy={copy} scope={SCOPE}>
         <LegalSection heading={copy.get("operator.heading")}>
           <DetailList
             items={[
