@@ -1,0 +1,49 @@
+# Security updates come as soon as there is one. This is for all the others.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Vienna
+    commit-message:
+      prefix: chore
+      include: scope
+    # Small updates arrive as one pull request, big ones each on their own.
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      # Follows the Node version in the Dockerfile and in CI.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Europe/Vienna
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Europe/Vienna
+    commit-message:
+      prefix: ci
+      include: scope
+    ignore:
+      # A new Node version is a decision: Dockerfile, CI and @types/node together.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
