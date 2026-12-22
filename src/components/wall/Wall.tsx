@@ -17,6 +17,16 @@ export interface WallCopy {
 
 /** Frames it takes to step up to a picture, or back from it. */
 const STEP = 80;
+/** And how many more when it hangs far from where the visitor stands. */
+const WALK = 45;
+/** Frames it takes to go up to the portrait, on the way through it to its page. */
+const ENTER = 58;
+/** How much closer that brings it, and where in the picture the face is. */
+const CLOSER = 0.85;
+const FACE = 0.27;
+
+/** Sets off and arrives gently. */
+const gentle = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 /**
  * The wall. Pictures can be reached in any direction, by dragging, scrolling or
@@ -77,6 +87,12 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
     const cam = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, held: false, idle: 0 };
     const view = { x: 50, y: 48 };
     let openT = 0;
+    let enterT = 0;
+    /** Where the visitor stood when a picture was chosen, and how long the way is. */
+    const from = { x: 0, y: 0 };
+    /** The same for the chosen picture, whose way starts where it was seen hanging. */
+    const base = { x: 0, y: 0 };
+    let step = STEP;
     let focus: Piece | null = null;
     let was: Piece | null = null;
     let closest = 0;
@@ -103,8 +119,17 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       if (open !== was) {
         if (open) {
           go(open);
-          if (focus !== open && was) openT = 0;
+          if (focus !== open) {
+            openT = 0;
+            base.x = cam.x;
+            base.y = cam.y;
+          }
           focus = open;
+          // Taken up again while it was still going back: carry on from there.
+          const done = Math.min(gentle(openT), 0.99);
+          from.x = (cam.x - open.x * done) / (1 - done);
+          from.y = (cam.y - open.y * done) / (1 - done);
+          step = STEP + WALK * smooth(150, 1100, Math.hypot(open.x - cam.x, open.y - cam.y));
           // Arriving straight at a project's address: it is already open.
           if (first) {
             openT = 1;
@@ -138,12 +163,32 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       }
       cam.tx = clamp(cam.tx, bounds[0], bounds[1]);
       cam.ty = clamp(cam.ty, bounds[2], bounds[3]);
-      cam.x = mix(cam.x, cam.tx, k(0.14));
-      cam.y = mix(cam.y, cam.ty, k(0.14));
-
       // Opening and closing is one eased move driven by time, the same both ways.
-      openT = clamp(openT + (open ? dt : -dt) / (calm ? 0.001 : STEP));
-      const E = openT < 0.5 ? 4 * openT ** 3 : 1 - (2 - 2 * openT) ** 3 / 2;
+      openT = clamp(openT + (open ? dt : -dt) / (calm ? 0.001 : step));
+      // Going through the portrait. The class is put there and taken away by usePassage.
+      const entering = document.documentElement.classList.contains("entering");
+      if (entering && !enterT) {
+        go(pieces[0]);
+        from.x = cam.x;
+        from.y = cam.y;
+      }
+      enterT = clamp(enterT + (entering ? dt : -dt) / ENTER);
+      if (open || entering) {
+        // The way to a picture and its coming forward are the same movement.
+        const way = gentle(open ? openT : enterT);
+        cam.x = mix(from.x, cam.tx, way);
+        cam.y = mix(from.y, cam.ty, way);
+      } else {
+        const follow = k(openT > 0 && !cam.held ? 0.05 : 0.14);
+        cam.x = mix(cam.x, cam.tx, follow);
+        cam.y = mix(cam.y, cam.ty, follow);
+        const settle = Math.max(k(0.14), 1 - openT);
+        base.x = mix(base.x, cam.x, settle);
+        base.y = mix(base.y, cam.y, settle);
+      }
+      const near = enterT * enterT * (2 - enterT);
+      const closer = 1 + CLOSER * near;
+      const E = gentle(openT);
       // On phones the picture scrolls away with its account.
       scrolled = open ? (small ? window.scrollY : 0) : scrolled;
       // Where .casefile begins, which the frame must not reach.
@@ -156,6 +201,8 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
       const reach = Math.hypot(W, H) * 0.525;
       const grow = small ? 1.05 : 1.1;
       const shrink = small ? 0.22 : 0.4;
+      // The face, not the middle of the picture, is what one walks up to.
+      const down = near * closer * FACE * pieces[0].oh * zoom * grow;
       let distance = Infinity;
       let next = closest;
       pieces.forEach((piece, i) => {
@@ -166,8 +213,9 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
         }
         // Like the watch: pictures grow towards the centre, and the space
         // between them grows by the same amount.
-        const dx = (piece.x - cam.x) * zoom;
-        const dy = (piece.y - cam.y) * zoom;
+        const eye = focus === piece && openT > 0 ? base : cam;
+        const dx = (piece.x - eye.x) * zoom;
+        const dy = (piece.y - eye.y) * zoom;
         const u = Math.hypot(dx, dy) / reach;
         const spread = grow - shrink * (u < 1 ? u * u - u ** 3 / 2 : 1 - 0.5 / u);
         let x = dx * spread;
@@ -183,6 +231,9 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
           x *= 1 + 0.1 * E;
           y *= 1 + 0.1 * E;
         }
+        x *= closer;
+        y = y * closer + down;
+        s *= closer;
         const style = links[i].style;
         style.transform = `translate(${x - piece.ow / 2}px,${y - piece.oh / 2}px) scale(${s})`;
         style.opacity = String(opacity);
@@ -202,8 +253,8 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
         light: [view.x / 100, view.y / 100, Math.max(H * 0.72, W * 0.42) / Math.max(H, W * 0.55), 0.95],
         spot: null,
         // The cloth moves at the pace of the pictures in the middle.
-        pan: [cam.x * zoom * grow, cam.y * zoom * grow],
-        zoom,
+        pan: [cam.x * zoom * grow * closer, cam.y * zoom * grow * closer - down],
+        zoom: zoom * closer,
       };
     });
 
@@ -311,6 +362,25 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
     };
   }, [pieces]);
 
+  /* What hangs further off is fetched once the pictures in view are there, so
+   * that walking along the wall does not meet empty places. */
+  useEffect(() => {
+    let timer = 0;
+    const fetchRest = () => {
+      timer = window.setTimeout(() => {
+        hang.current?.querySelectorAll<HTMLImageElement>("img[loading=lazy]").forEach((img) => {
+          img.loading = "eager";
+        });
+      }, 1200);
+    };
+    if (document.readyState === "complete") fetchRest();
+    else window.addEventListener("load", fetchRest, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("load", fetchRest);
+    };
+  }, []);
+
   /* Escape steps back, whichever way in was used. */
   const back = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -339,6 +409,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
             <Link
               key={piece.id}
               href={piece.href}
+              data-door={piece.kind === "door" ? "" : undefined}
               draggable={false}
               onClick={follow(piece)}
               aria-label={`${piece.title}. ${piece.meta}`}
@@ -350,7 +421,7 @@ export default function Wall({ pieces, copy }: { pieces: Piece[]; copy: WallCopy
                 transform: `translate(${piece.x - piece.ow / 2}px,${piece.y - piece.oh / 2}px)`,
               }}
             >
-              <Framed piece={piece} eager={i === 0} alt={i === 0 ? piece.title : `Painting for ${piece.title}`} />
+              <Framed piece={piece} eager={i === 0} wait={Math.min(650, Math.hypot(piece.x, piece.y) * 0.7)} alt={i === 0 ? piece.title : `Painting for ${piece.title}`} />
             </Link>
           ))}
         </div>

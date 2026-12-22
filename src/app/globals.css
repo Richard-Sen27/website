@@ -223,6 +223,16 @@
     opacity: 0;
   }
 
+  /* Through the portrait: closer first, and gone only once it fills the view. */
+  .entering main {
+    transition: opacity 0.6s 0.28s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  .entering :is(.plate, .listbutton) {
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
   .turning .casefile {
     opacity: 0;
     transition: opacity 0.2s;
@@ -865,6 +875,16 @@
     box-shadow:
       0 26px 34px -8px var(--shadow-deep),
       0 6px 10px var(--shadow-near);
+  }
+
+  /* Nothing pops up half loaded: see Framed. */
+  .js .fr {
+    opacity: 0;
+    transition: opacity 1s cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  .js .fr[data-ready] {
+    opacity: 1;
   }
 
   .pic {
