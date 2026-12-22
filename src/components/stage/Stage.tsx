@@ -159,15 +159,19 @@ export default function Stage() {
       const y = window.scrollY;
       const gone = !spot || wing(spot[0], 0.3) || spot[1] < 0.72;
       if (spot) {
-        const step = stood === undefined ? 0 : spot[0] - stood;
+        if (stood === undefined) room = spot[0];
+        const moved = stood === undefined ? 0 : spot[0] - stood;
         // A jump is him changing wings unseen. The wall stays where it is.
-        if (Math.abs(step) < 0.25) room += step;
-        // Before he is back in the picture the wall lines up behind him again.
-        if (wing(spot[0], 0.12)) room -= clamp((y - scroll) / H, -0.2, 0.2) * 0.22;
+        const step = Math.abs(moved) < 0.25 ? moved : 0;
+        room += step;
+        if (wing(spot[0], 0.12)) room += clamp((y - scroll) / H, -0.2, 0.2) * 0.22 * (look.drift ?? -1);
         else {
           const width = (0.8 * unit * H) / W;
           const off = room - spot[0];
-          room -= (off - Math.round(off / width) * width) * frame.k(0.09);
+          // The wall lines up behind him again as he walks, by going a little
+          // faster or slower than he does, but never the other way.
+          const most = calm ? 1 : Math.abs(step) * 0.7;
+          room -= clamp(off - Math.round(off / width) * width, -most, most);
         }
       }
       scroll = y;

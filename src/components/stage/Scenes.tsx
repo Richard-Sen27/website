@@ -16,6 +16,7 @@ const ABOUT: Beat[] = [
 ];
 
 export function AboutScene() {
-  useScrollScene(ABOUT);
+  // He leaves to the right and comes back from the left, one long walk.
+  useScrollScene(ABOUT, undefined, 1);
   return null;
 }

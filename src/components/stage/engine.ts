@@ -29,6 +29,8 @@ export interface Look {
   spot: Spot | null;
   /** Pixels the host is carried up by, once the page has scrolled past him. */
   lift?: number;
+  /** Which way the wall passes while he is away and one scrolls down: right (1) or left (-1). */
+  drift?: 1 | -1;
   /** Offset of the ground, so it moves along with the wall. */
   pan?: [number, number];
   /** Scale of the wall, to go with `pan`. */
@@ -64,15 +66,17 @@ export const wing = (x: number, reach = 0.1) => (x < -reach ? -1 : x > 1 + reach
  */
 export function shortcut(spot: Spot, target: Spot, W: number, H: number, fresh: boolean): [Spot, Spot] {
   const away = wing(target[0]);
+  // Half his width with the cane, so "gone" means no part of him is showing.
+  const gone = wing(spot[0], ((spot[2] * H) / 1536) * (340 / W));
   if (away) {
     // Scrolled off at the top with the page: he stays gone, by the shortest way.
     if (spot[1] <= 0) return [target, target];
     if (spot[1] < HIGH && !wing(spot[0])) return [spot, [spot[0], -0.15, spot[2]]];
+    // Out of sight he changes wings at once, so he is on the right side to come back.
+    if (gone && gone !== away) return [[1 - spot[0], spot[1], spot[2]], target];
     const nearer = spot[0] > 0.5 ? 1 : -1;
     return [spot, [away === nearer ? target[0] : 1 - target[0], target[1] - (fresh ? RISE : 0), target[2]]];
   }
-  // Half his width with the cane, so "gone" means no part of him is showing.
-  const gone = wing(spot[0], ((spot[2] * H) / 1536) * (340 / W));
   // And back the same way, down from the top.
   if (gone && target[1] < HIGH) return [[target[0], Math.min(0, target[1]), target[2]], target];
   const side = Math.sign(target[0] - 0.5);
